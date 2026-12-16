@@ -454,7 +454,7 @@ let blanket;
  box(2.2,.5,.9,'#ffd6e3',[0,.35,.1],W);}
 
 /* ---------- spots & camera ---------- */
-const SPOTS={bedSit:{room:'bed',pos:[-.4,1.43,-.45],pose:'sit',ry:1.05},sink:{room:'bath',pos:[2.12,.26,-2.55],pose:'stand',ry:Math.PI-.55},
+const SPOTS={bedSit:{room:'bed',pos:[-.4,1.43,-.45],pose:'sit',ry:1.05},sink:{room:'bath',pos:[2.12,.26,-2.3],pose:'stand',ry:Math.PI-.55},
  home:{room:'home',pos:[0,0,.3],pose:'stand'},
  kitchen:{room:'kitchen',pos:[0,1.02,0],pose:'sit'},
  tub:{room:'bath',pos:[-1.3,.2,0],pose:'tub'},
@@ -790,9 +790,9 @@ function bubTick(dt,t){sbubMat.uniforms.uT.value=t;for(let k=sbubs.length-1;k>=0
 function setGun(on){gunOn=on;$('gun').style.display=on?'block':'none';SND.pop();if(on){[0,350,700].forEach(d=>setTimeout(()=>{if(gunOn)shoot({clientX:innerWidth*(.35+Math.random()*.3),clientY:innerHeight*(.35+Math.random()*.2)})},d))}}
 
 async function sleep(){if(busy||playing)return;if(sleeping){wake();return}if(bedReady)return;tray(false);closet(false);busy=true;await go('bedStand');SND.yawn();await play('yawn',1400);await go('bedSit');busy=false;bedReady=true;render();say('Işığı kapat, uyusun!',2600)}
-async function lieDown(){bedReady=false;busy=true;lightsOff=true;darkAt=now();quiltWait=true;quiltK=.14;await go('bed');sleeping=true;sleptAt=now();busy=false;render();quiltAt=now();say('Üşüdüm... Yorganımı çeker misin?',3200)}
-async function pullQuilt(){if(!quiltWait||B3.pulling)return;B3.pulling=true;try{if(B3.quilt.userData.done)drapeQuilt()}catch(e){}noise(.7,700,350,.12,0,1);const t0=now(),k0=quiltK;while(now()-t0<900){quiltK=k0+(1-k0)*sstep(0,1,(now()-t0)/900);await nap(30)}quiltK=1;quiltWait=false;B3.pulling=false;darkAt=now();B3.quilt.userData.final=false;SND.yawn&&SND.yawn();render();say('Teşekkürler... İyi geceler!',2400)}
-setInterval(()=>{if(quiltWait&&sleeping&&now()-quiltAt>6000){quiltAt=now();say('Yorganımı çek!',2000)}},500);
+async function lieDown(){bedReady=false;busy=true;lightsOff=true;darkAt=now();quiltWait=true;quiltK=.14;await go('bed');sleeping=true;sleptAt=now();busy=false;render();quiltAt=now();say('Üşüdüm... Yorganı tut, yukarı çek!',3200)}
+async function pullQuilt(){if(!quiltWait||B3.pulling)return;B3.pulling=true;try{if(B3.quilt.userData.done)drapeQuilt()}catch(e){}noise(.7,700,350,.12,0,1);const k0=quiltK,dur=200+700*(1-k0),t0=now();while(now()-t0<dur){quiltK=k0+(1-k0)*sstep(0,1,(now()-t0)/dur);await nap(30)}quiltK=1;quiltWait=false;B3.pulling=false;darkAt=now();B3.quilt.userData.final=false;SND.yawn&&SND.yawn();render();say('Teşekkürler... İyi geceler!',2400)}
+setInterval(()=>{if(quiltWait&&sleeping&&now()-quiltAt>6000){quiltAt=now();say('Yorganı tut, yukarı çek!',2000)}},500);
 async function wake(){if(!sleeping)return;sleeping=false;quiltWait=false;quiltK=1;B3.pulling=false;lightsOff=false;blanket.visible=false;SND.boop();render();busy=true;await go('bedStand');await play('stretch',1100);busy=false}
 setInterval(()=>{if(!sleeping||quiltWait)return;const s=new THREE.Sprite(zMat);s.scale.setScalar(.5);s.position.copy(head.getWorldPosition(new V3())).add(new V3(.7,1.0,.3));particle(s,new V3(.45,.8,0),2.6,0)},1100);
 async function toWardrobe(){if(busy||playing)return;if(sleeping)await wake();tray(false);await go('wardrobe');closet(true)}
@@ -822,9 +822,9 @@ async function tweenLid(g,up){const lid=g.userData.lid,t0=now(),y0=lid.position.
 function endHideGame(){hideGame=false;hideBusy=false;hideBoxes.forEach(b=>scene.remove(b));hideBoxes=[];bear.visible=true;bearRoot.scale.setScalar(1);placeBear()}
 async function hideRound(){hideBusy=true;bear.visible=false;bearRoot.scale.setScalar(1);placeBear();noise(.5,900,400,.1,0,1);
  const t0=now();while(now()-t0<1300){hideBoxes.forEach((b,i)=>{b.rotation.z=Math.sin(now()/70+i*2)*.1;b.position.y=Math.abs(Math.sin(now()/90+i))*.12});await wait(30)}
- hideBoxes.forEach(b=>{b.rotation.z=0;b.position.y=0});hideAt=Math.random()*3|0;hideBusy=false;say('Pofuduk nerede? Bir kutuya dokun!',2600)}
+ hideBoxes.forEach(b=>{b.rotation.z=0;b.position.y=0});{let n;do{n=Math.random()*3|0}while(n===hideAt);hideAt=n}hideBusy=false;say('Pofuduk nerede? Bir kutuya dokun!',2600)}
 async function hideSeek(){if(busy||playing)return;if(sleeping)await wake();tray(false);closet(false);await go('home');
- playing=busy=true;hideGame=true;hideFound=0;score=0;render();showScore();$('score').style.display='flex';
+ playing=busy=true;hideGame=true;hideFound=0;hideAt=-1;score=0;render();showScore();$('score').style.display='flex';
  hideBoxes=['#ff5d8f','#7cd3ff','#ffd23f'].map((c,i)=>makeHideBox(c,(i-1)*1.15));say('Saklambaç! Gözlerini kapat...',2200);await wait(1600);await hideRound()}
 async function openBox(g){if(hideBusy||!hideGame)return;const i=hideBoxes.indexOf(g);if(i<0)return;hideBusy=true;tone(500,900,.12,'sine',.12);await tweenLid(g,true);
  if(i===hideAt){bearRoot.position.set(g.position.x,0,g.position.z-.1);bearRoot.scale.setScalar(.01);bear.visible=true;const t0=now();while(now()-t0<350){bearRoot.scale.setScalar(.01+.59*sstep(0,1,(now()-t0)/350));await wait(16)}bearRoot.scale.setScalar(.6);
@@ -875,7 +875,7 @@ let drag=null,spinTarget=0,spinCur=0;
 const shown=o=>{while(o){if(!o.visible)return false;o=o.parent}return true};
 function hit(e,objs){ndc.set(e.clientX/innerWidth*2-1,-(e.clientY/innerHeight)*2+1);ray.setFromCamera(ndc,cam);return ray.intersectObjects(objs,true).find(h=>shown(h.object)&&!h.object.isSkinnedMesh)}
 document.addEventListener('pointerdown',()=>{lastTouch=now();hideHand()},true);
-canvas.addEventListener('pointerdown',e=>{ac();if(headDry){const tc=$('towelCur');tc.style.left=(e.clientX-40)+'px';tc.style.top=(e.clientY-40)+'px';const hb=hit(e,[bear]);if(hb)rubDry(hb);drag={dry:true};try{canvas.setPointerCapture(e.pointerId)}catch(err){}return}if(washing&&B3.props&&B3.props.sink&&hit(e,[B3.props.sink])){setTap(!tapOn);return}
+canvas.addEventListener('pointerdown',e=>{ac();if(quiltWait&&sleeping&&!B3.pulling){drag={quilt:true,y:e.clientY,k0:quiltK};try{canvas.setPointerCapture(e.pointerId)}catch(err){}return}if(headDry){const tc=$('towelCur');tc.style.left=(e.clientX-40)+'px';tc.style.top=(e.clientY-40)+'px';const hb=hit(e,[bear]);if(hb)rubDry(hb);drag={dry:true};try{canvas.setPointerCapture(e.pointerId)}catch(err){}return}if(washing&&B3.props&&B3.props.sink&&hit(e,[B3.props.sink])){setTap(!tapOn);return}
  if(sbubs.length){const hb=hit(e,sbubs);if(hb){popBub(hb.object);return}}
  if(gunOn&&!playing){gunDrag={t:0};shoot({clientX:e.clientX,clientY:e.clientY,follow:true});try{canvas.setPointerCapture(e.pointerId)}catch(err){}return}
  if(bathing&&!busy){if(hit(e,[showerHead])){setShower(!showerOn);return}const hb=hit(e,[bear]);if(hb){if(gunOn){}else if(!dollops[bathTool]){if(now()-hintT>2000){hintT=now();say(bathTool==='shampoo'?'Şampuanı tut, başına götür!':'Sabunu tut, gövdesine götür!',2000)}}else if(foamOK(hb))addFoam(hb,bathTool==='shampoo');drag={foam:true};try{canvas.setPointerCapture(e.pointerId)}catch(err){}return}}
@@ -883,8 +883,8 @@ canvas.addEventListener('pointerdown',e=>{ac();if(headDry){const tc=$('towelCur'
  if(playing){const h=hit(e,balloons);if(h){let o=h.object;while(o&&!(o.userData&&o.userData.isBalloon))o=o.parent;if(o)popBalloon(o)}return}
  drag={x:e.clientX,start:spinTarget,moved:false};try{canvas.setPointerCapture(e.pointerId)}catch(err){}});
 let gunDrag=null;
-canvas.addEventListener('pointermove',e=>{if(headDry){const tc=$('towelCur');tc.style.left=(e.clientX-40)+'px';tc.style.top=(e.clientY-40)+'px';if(drag&&drag.dry){const hb=hit(e,[bear]);if(hb)rubDry(hb)}return}if(gunDrag&&gunOn){const t=now();if(t-gunDrag.t>110){gunDrag.t=t;shoot({clientX:e.clientX,clientY:e.clientY,follow:true})}else{const gi=$('gun');gi.style.left=(e.clientX-gi.offsetWidth*.12)+'px';gi.style.top=(e.clientY-gi.offsetHeight*.18)+'px'}return}if(!drag)return;if(drag.foam){const hb=hit(e,[bear]);if(hb&&dollops[bathTool]&&foamOK(hb,true))addFoam(hb,bathTool==='shampoo');return}const dx=e.clientX-drag.x;if(Math.abs(dx)>8)drag.moved=true;if(drag.moved&&SPOTS[spot].pose==='stand'&&!busy)spinTarget=drag.start+dx*.012});
-canvas.addEventListener('pointerup',async e=>{if(drag&&drag.dry){drag=null;return}if(gunDrag){gunDrag=null;return}if(!drag)return;const d=drag;drag=null;if(d.foam)return;if(quiltWait&&sleeping){pullQuilt();return}if(d.moved){if(Math.abs(spinTarget)>2)SND.giggle();return}
+canvas.addEventListener('pointermove',e=>{if(drag&&drag.quilt){if(quiltWait&&!B3.pulling)quiltK=Math.max(.14,Math.min(1,drag.k0+(drag.y-e.clientY)/(innerHeight*.3)));return}if(headDry){const tc=$('towelCur');tc.style.left=(e.clientX-40)+'px';tc.style.top=(e.clientY-40)+'px';if(drag&&drag.dry){const hb=hit(e,[bear]);if(hb)rubDry(hb)}return}if(gunDrag&&gunOn){const t=now();if(t-gunDrag.t>110){gunDrag.t=t;shoot({clientX:e.clientX,clientY:e.clientY,follow:true})}else{const gi=$('gun');gi.style.left=(e.clientX-gi.offsetWidth*.12)+'px';gi.style.top=(e.clientY-gi.offsetHeight*.18)+'px'}return}if(!drag)return;if(drag.foam){const hb=hit(e,[bear]);if(hb&&dollops[bathTool]&&foamOK(hb,true))addFoam(hb,bathTool==='shampoo');return}const dx=e.clientX-drag.x;if(Math.abs(dx)>8)drag.moved=true;if(drag.moved&&SPOTS[spot].pose==='stand'&&!busy)spinTarget=drag.start+dx*.012});
+canvas.addEventListener('pointerup',async e=>{if(drag&&drag.quilt){drag=null;if(!quiltWait||B3.pulling)return;if(quiltK>.5)pullQuilt();else{const k0=quiltK,t0=now();while(now()-t0<250){quiltK=k0+(.14-k0)*(now()-t0)/250;await nap(16)}quiltK=.14;say('Yorganı tut, yukarı çek!',1800)}return}if(drag&&drag.dry){drag=null;return}if(gunDrag){gunDrag=null;return}if(!drag)return;const d=drag;drag=null;if(d.foam)return;if(d.moved){if(Math.abs(spinTarget)>2)SND.giggle();return}
  const h=hit(e,[bear]);if(!h){tray(false);closet(false);return}
  if(sleeping){SND.boop();wake();return}
  if(busy)return;let o=h.object,part='';while(o&&!part){part=o.userData.part||'';o=o.parent}
@@ -1093,7 +1093,7 @@ applyPose=function(T,dt){if(!B3.ready)return _apply(T,dt);
   const mt=bear.matrixWorld;for(const[sd,sx,ph]of[['Right',-1,0],['Left',1,Math.PI]]){const tg=new V3(sx*.12+Math.cos(tt+ph)*.07,1.05+Math.sin(tt+ph)*.06,.55).applyMatrix4(mt);ik(tg,w,sd)}B3.root.updateMatrixWorld(true)}
  if(B3.rubPt){const q=B3.root.getWorldQuaternion(new THREE.Quaternion()),lat=new V3(1,0,0).applyQuaternion(q);ik(B3.rubPt.clone().addScaledVector(lat,-.1),1,'Right');ik(B3.rubPt.clone().addScaledVector(lat,.1),1,'Left');B3.root.updateMatrixWorld(true)}
  {const want=washing&&spot==='sink'&&(tapOn||handSoap>0||drying)?1:0;B3.washW=(B3.washW||0)+(want-(B3.washW||0))*Math.min(1,dt*4);
-  if(B3.washW>.01){const tt=now()/(drying?90:120),rub=(handFoams.length||drying)?1:.3,q=B3.root.getWorldQuaternion(new THREE.Quaternion()),lat=new V3(1,0,0).applyQuaternion(q),fw=new V3(0,0,1).applyQuaternion(q);const base=(B3.washBase||new V3(2.06,1.28,-3.02)).clone();if(drying){base.set(2.3,1.5,-2.8)}B3.root.updateMatrixWorld(true);for(const[sd,sx,ph]of[['Right',-1,0],['Left',1,Math.PI]]){const tg=base.clone().addScaledVector(lat,sx*.07+Math.cos(tt+ph)*.045*rub).add(new V3(0,Math.sin(tt+ph)*.035*rub,0));ik(tg,B3.washW,sd)}B3.root.updateMatrixWorld(true);if(towelHeld&&B3.towel){const hm=B3.bones.RightHand.getWorldPosition(new V3()).add(B3.bones.LeftHand.getWorldPosition(new V3())).multiplyScalar(.5);const tc=cam.position.clone().sub(hm).setY(0).normalize();B3.towel.position.copy(hm).addScaledVector(tc,.24).add(new V3(0,Math.sin(now()/120)*.03,0));B3.towel.lookAt(cam.position.x,hm.y+.3,cam.position.z);B3.towel.rotateZ(Math.cos(now()/110)*.25)}}}
+  if(B3.washW>.01){const tt=now()/(drying?90:120),rub=(handFoams.length||drying)?1:.3,q=B3.root.getWorldQuaternion(new THREE.Quaternion()),lat=new V3(1,0,0).applyQuaternion(q),fw=new V3(0,0,1).applyQuaternion(q);const base=(B3.washBase||new V3(2.06,1.28,-3.02)).clone();if(drying){base.set(2.3,1.5,-2.8)}{const ln=(B3.washLean!=null?B3.washLean:.3)*B3.washW;addRot('Spine',ln*.5,0,0);addRot('Spine1',ln*.5,0,0)}B3.root.updateMatrixWorld(true);for(const[sd,sx,ph]of[['Right',-1,0],['Left',1,Math.PI]]){const tg=base.clone().addScaledVector(lat,sx*.07+Math.cos(tt+ph)*.045*rub).add(new V3(0,Math.sin(tt+ph)*.035*rub,0));ik(tg,B3.washW,sd)}B3.root.updateMatrixWorld(true);if(towelHeld&&B3.towel){const hm=B3.bones.RightHand.getWorldPosition(new V3()).add(B3.bones.LeftHand.getWorldPosition(new V3())).multiplyScalar(.5);const tc=cam.position.clone().sub(hm).setY(0).normalize();B3.towel.position.copy(hm).addScaledVector(tc,.24).add(new V3(0,Math.sin(now()/120)*.03,0));B3.towel.lookAt(cam.position.x,hm.y+.3,cam.position.z);B3.towel.rotateZ(Math.cos(now()/110)*.25)}}}
  if(B3.held){const H=B3.held,fw=new V3(0,0,1).applyQuaternion(bear.getWorldQuaternion(q1));B3.root.updateMatrixWorld(true);
   const tp=B3.palm(H.r),mw=mouth.getWorldPosition(new V3()),dv=tp.clone().sub(mw),dl=dv.length(),mind=.12+H.r*.75;if(dl<mind)tp.copy(mw).addScaledVector(dv.lengthSq()>1e-6?dv.normalize():fw.clone(),mind);H.f.position.lerp(tp,.6)}
  const shut=(B3.lidForce||eyeMode!=='open'||(sleeping&&!quiltWait))&&!(bathing||headDry);if(B3.texShut){const want=shut?B3.texShut:B3.texOpen;if(B3.mesh.material.map!==want)B3.mesh.material.map=want}else B3.lids.forEach(l=>l.visible=shut);
@@ -1168,7 +1168,7 @@ B3.layout=function(){const P=B3.props;for(const k in P)P[k]&&P[k].parent&&P[k].p
  // kitchen: table in front, chair behind the bear, fridge left
  P.table=placeProp('table',K,[0,0,1.75],{h:1.22});P.chair=placeProp('chair',K,[0,0,-.12],{h:B3.chairH||2.05});P.fridge=placeProp('fridge',K,[-3.75,0,-2.75],{h:3.9});
  // bath
- P.tub=placeProp('tub',BA,[-1.3,0,0],{h:1.5});P.potty=placeProp('potty',BA,[1.8,0,.3],{w:1.55});P.sink=placeProp('sink',BA,[2.2,0,-3.15],{h:1.65});if(!B3.stool){B3.stool=new THREE.Group();B3.stool.position.set(2.12,0,-2.55);BA.add(B3.stool);box(1.05,.08,.8,'#7cd3ff',[0,.22,0],B3.stool);[-1,1].forEach(sx=>box(.08,.2,.7,'#2a9bd8',[sx*.45,.1,0],B3.stool));box(.6,.02,.4,'#ffd23f',[0,.265,0],B3.stool)}
+ P.tub=placeProp('tub',BA,[-1.3,0,0],{h:1.5});P.potty=placeProp('potty',BA,[1.8,0,.3],{w:1.55});P.sink=placeProp('sink',BA,[2.2,0,-3.15],{h:1.65});if(!B3.stool){B3.stool=new THREE.Group();B3.stool.position.set(2.12,0,-2.3);BA.add(B3.stool);box(1.05,.08,.8,'#7cd3ff',[0,.22,0],B3.stool);[-1,1].forEach(sx=>box(.08,.2,.7,'#2a9bd8',[sx*.45,.1,0],B3.stool));box(.6,.02,.4,'#ffd23f',[0,.265,0],B3.stool)}
  P.duck=placeProp('duck',duck,[0,-.2,0],{max:.55},-.5);if(P.duck)duck.position.set(.55,1.22,.2);
  // bedroom
  P.toybox=placeProp('toybox',rooms.home,[-3.3,0,-2.8],{w:1.7},.45);P.bed=placeProp('bed',BE,[-1.5,0,-1.25],{w:3.1});P.lamp=placeProp('lamp',BE,[.6,0,-3.1],{h:1.6});lamp.position.set(.6,1.8,-2.4);P.wardrobe=placeProp('wardrobe',BE,[2.8,0,-3.05],{w:2.7});
@@ -1215,7 +1215,7 @@ function drapeQuilt(){const q=B3.quilt,bed=B3.props.bed;if(!bed||!B3.mesh)return
  for(let it=0;it<6;it++){const G=H.slice();for(let j=0;j<=NZ;j++)for(let i=0;i<=NX;i++){let s=0,n=0;for(let dj=-1;dj<=1;dj++)for(let di=-1;di<=1;di++){const a=i+di,b=j+dj;if(a<0||b<0||a>NX||b>NZ)continue;s+=G[b*(NX+1)+a];n++}H[j*(NX+1)+i]=Math.max(G[j*(NX+1)+i],s/n)}}
  for(let j=0;j<=NZ;j++)for(let i=0;i<=NX;i++){const k=j*(NX+1)+i,e=Math.min(i,NX-i,NZ-j)/2;const sag=e<1?(1-e)*.28:0;
   pos.setXYZ(k,x0+(x1-x0)*i/NX,H[k]+.13+.14*sstep(.55,.8,j/NZ)-sag,z0+(z1-z0)*j/NZ+(j===0?-.04:0))}
- pos.needsUpdate=true;q.geometry.computeVertexNormals();q.geometry.computeBoundingSphere();q.position.set(0,0,0);return true}
+ q.userData.y0=Math.min(...H);pos.needsUpdate=true;q.geometry.computeVertexNormals();q.geometry.computeBoundingSphere();q.position.set(0,0,0);return true}
 B3.drape=drapeQuilt;
 /* ---- closed eyes painted into a copy of the bear texture (no floating lid caps) ---- */
 function posedMesh(){const mesh=B3.mesh,g=mesh.geometry,n=g.attributes.position.count,a=new Float32Array(n*3),v=new V3();for(let i=0;i<n;i++){mesh.boneTransform(i,v);mesh.localToWorld(v);a[i*3]=v.x;a[i*3+1]=v.y;a[i*3+2]=v.z}
@@ -1348,7 +1348,7 @@ function makePortrait(){const S2=256,rt=new THREE.WebGLRenderTarget(S2,S2),pc=ne
  setInterval(()=>{const want=$('closet').classList.contains('open')&&room==='bed'?1:0;k+=(want-k)*.25;if(Math.abs(want-k)<.01)k=want;
   doors.forEach(({hg,sx})=>hg.rotation.y=sx*1.75*sstep(0,1,k));g.visible=k>0||want===1;const w=glb();if(w)w.visible=!g.visible},30)}
 {const tryEyes=()=>{if(B3.texShut)return;if(B3.ready&&spot==='home'&&!anim&&!busy&&buildClosedEyes())return;setTimeout(tryEyes,1500)};setTimeout(tryEyes,2500)}
-{let since=0;setInterval(()=>{const q=B3.quilt;if(sleeping&&room==='bed'){blanket.visible=false;if(!since)since=now();if(!q.userData.done&&now()-since>900)q.userData.done=drapeQuilt();q.visible=!!q.userData.done;if(q.userData.done&&!quiltWait&&!B3.pulling&&now()-darkAt<16000&&now()-(q.userData.last||0)>2500){q.userData.last=now();try{drapeQuilt()}catch(e){}}if(q.userData.z1!==undefined){q.scale.z=quiltK;q.position.z=q.userData.z1*(1-quiltK)}}else{since=0;q.userData.done=false;q.userData.final=false;q.visible=false}},150)}
+{let since=0;setInterval(()=>{const q=B3.quilt;if(sleeping&&room==='bed'){blanket.visible=false;if(!since)since=now();if(!q.userData.done&&now()-since>900)q.userData.done=drapeQuilt();q.visible=!!q.userData.done;if(q.userData.done&&!quiltWait&&!B3.pulling&&now()-darkAt<16000&&now()-(q.userData.last||0)>2500){q.userData.last=now();try{drapeQuilt()}catch(e){}}if(q.userData.z1!==undefined){q.scale.z=quiltK;q.position.z=q.userData.z1*(1-quiltK);const sy=quiltK<.999?.25+.75*quiltK:1,y0=q.userData.y0||1.2;q.scale.y=sy;q.position.y=y0*(1-sy)}}else{since=0;q.userData.done=false;q.userData.final=false;q.visible=false}},150)}
 /* ===== B3D END ===== */
 }
 </script>
