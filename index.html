@@ -27,9 +27,9 @@ header>*{pointer-events:auto}
 .meter span{overflow:hidden}
 .meter.low{animation:pulse .8s ease-in-out infinite alternate}
 @keyframes pulse{to{transform:scale(1.12)}}
-#bubble{position:fixed;width:60px;height:60px;margin:-30px 0 0 -30px;border-radius:50%;background:#fff;display:none;place-items:center;z-index:4;cursor:pointer;box-shadow:0 5px 0 #0002;animation:bob 1.6s ease-in-out infinite}
-#bubble::after{content:"";position:absolute;left:-2px;bottom:-8px;width:14px;height:14px;border-radius:50%;background:#fff}
-#bubble svg{width:38px;height:38px}
+#bubble{position:fixed;width:96px;height:96px;margin:-48px 0 0 -48px;border-radius:50%;background:#fff;display:none;place-items:center;z-index:4;cursor:pointer;box-shadow:0 5px 0 #0002;animation:bob 1.6s ease-in-out infinite}
+#bubble::after{content:"";position:absolute;left:-4px;bottom:-12px;width:24px;height:24px;border-radius:50%;background:#fff}
+#bubble svg{width:60px;height:60px}
 @keyframes bob{50%{translate:0 -8px}}
 #bar{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:center;gap:clamp(5px,1.5vw,16px);padding:12px 8px calc(12px + env(safe-area-inset-bottom));flex-wrap:wrap;z-index:6;background:linear-gradient(#3b231400,#3b2314cc 40%)}
 #bar button{width:clamp(38px,10.2vw,84px);aspect-ratio:1;border-radius:50%;border:4px solid #fff;background:var(--b);display:grid;place-items:center;cursor:pointer;box-shadow:0 6px 0 #0005;transition:transform .1s}
@@ -109,7 +109,7 @@ header>*{pointer-events:auto}
 <div id="closet" class="drawer"></div>
 <div id="hand"><svg viewBox="0 0 64 64"><path d="M24 6c3.3 0 5.5 2.2 5.5 5.5V30l3.4-.9c3-.8 5.3.4 6.1 2.6l.5 1.4 2.3-.7c3-.8 5.3.6 6 3.2l.3 1.2 1.6-.4c3-.6 5.8 1.4 5.8 4.6V52c0 6.6-5.4 12-12 12H33.7c-4.3 0-8.3-2.2-10.6-5.9L10.9 44.6c-1.8-2.9-.6-6.3 2.4-7.5 2.3-.9 4.9-.1 6.3 2l1.4 2.2V11.5C21 8.2 21 6 24 6z" fill="#fff" stroke="#3b2314" stroke-width="3" stroke-linejoin="round"/></svg></div>
 <div id="fade"></div>
-<div id="sinkTools"><button id="tTap" aria-label="Musluk"><svg viewBox="0 0 48 48"><rect x="8" y="10" width="26" height="9" rx="4" fill="#c9d2da"/><rect x="26" y="10" width="9" height="20" rx="4" fill="#c9d2da"/><rect x="14" y="5" width="12" height="6" rx="3" fill="#2a9bd8"/><path d="M30 33c0 4 -3 7 -3 9a3 3 0 0 0 6 0c0-2-3-5-3-9z" fill="#7cd3ff"/></svg></button><button id="tHandSoap" aria-label="Sabun"><svg viewBox="0 0 48 48"><rect x="6" y="22" width="34" height="18" rx="8" fill="#ffd23f"/><rect x="10" y="25" width="26" height="6" rx="3" fill="#fff3a8"/><circle cx="14" cy="15" r="6" fill="#fff" stroke="#9fdcf7" stroke-width="2"/><circle cx="28" cy="10" r="4.5" fill="#fff" stroke="#9fdcf7" stroke-width="2"/></svg></button><button id="tTowel" aria-label="Havlu"><svg viewBox="0 0 48 48"><rect x="10" y="6" width="28" height="36" rx="6" fill="#ff8fb8"/><rect x="10" y="14" width="28" height="4" fill="#fff"/><rect x="10" y="30" width="28" height="4" fill="#fff"/><rect x="6" y="4" width="36" height="5" rx="2.5" fill="#c97b4a"/></svg></button></div><div id="bathTools"><button id="tShampoo" aria-label="Şampuan"><svg viewBox="0 0 48 48"><rect x="17" y="4" width="14" height="8" rx="2" fill="#7b6cf0"/><rect x="12" y="12" width="24" height="32" rx="9" fill="#ff7fb0"/><circle cx="24" cy="28" r="7" fill="#fff"/><circle cx="21" cy="26" r="2.4" fill="#ff7fb0"/><circle cx="27" cy="30" r="2" fill="#7cd3ff"/></svg></button><button id="tSoap" aria-label="Sabun"><svg viewBox="0 0 48 48"><rect x="6" y="22" width="34" height="18" rx="8" fill="#ffd23f"/><rect x="10" y="25" width="26" height="6" rx="3" fill="#fff3a8"/><circle cx="14" cy="15" r="6" fill="#fff" stroke="#9fdcf7" stroke-width="2"/><circle cx="28" cy="10" r="4.5" fill="#fff" stroke="#9fdcf7" stroke-width="2"/><circle cx="38" cy="17" r="3.5" fill="#fff" stroke="#9fdcf7" stroke-width="2"/></svg></button><button id="showerBtn" aria-label="Duşu aç kapa"></button><button id="bGun" aria-label="Baloncuk tabancası"></button><button id="tBathTowel" aria-label="Havlu ile kurula" style="background:#ffd6e6"><svg viewBox="0 0 48 48"><rect x="10" y="6" width="28" height="36" rx="6" fill="#ff8fb8"/><rect x="10" y="14" width="28" height="4" fill="#fff"/><rect x="10" y="30" width="28" height="4" fill="#fff"/><rect x="6" y="4" width="36" height="5" rx="2.5" fill="#c97b4a"/></svg></button></div>
+<div id="towelCur" style="position:fixed;width:80px;height:80px;display:none;pointer-events:none;z-index:20"><svg viewBox="0 0 48 48" width="80" height="80"><g transform="rotate(-20 24 24)"><rect x="8" y="8" width="32" height="32" rx="7" fill="#ff8fb8" stroke="#fff" stroke-width="2.5"/><rect x="8" y="16" width="32" height="4" fill="#fff"/><rect x="8" y="28" width="32" height="4" fill="#fff"/></g></svg></div><div id="sinkTools"><button id="tTap" aria-label="Musluk"><svg viewBox="0 0 48 48"><rect x="8" y="10" width="26" height="9" rx="4" fill="#c9d2da"/><rect x="26" y="10" width="9" height="20" rx="4" fill="#c9d2da"/><rect x="14" y="5" width="12" height="6" rx="3" fill="#2a9bd8"/><path d="M30 33c0 4 -3 7 -3 9a3 3 0 0 0 6 0c0-2-3-5-3-9z" fill="#7cd3ff"/></svg></button><button id="tHandSoap" aria-label="Sabun"><svg viewBox="0 0 48 48"><rect x="6" y="22" width="34" height="18" rx="8" fill="#ffd23f"/><rect x="10" y="25" width="26" height="6" rx="3" fill="#fff3a8"/><circle cx="14" cy="15" r="6" fill="#fff" stroke="#9fdcf7" stroke-width="2"/><circle cx="28" cy="10" r="4.5" fill="#fff" stroke="#9fdcf7" stroke-width="2"/></svg></button><button id="tTowel" aria-label="Havlu"><svg viewBox="0 0 48 48"><rect x="10" y="6" width="28" height="36" rx="6" fill="#ff8fb8"/><rect x="10" y="14" width="28" height="4" fill="#fff"/><rect x="10" y="30" width="28" height="4" fill="#fff"/><rect x="6" y="4" width="36" height="5" rx="2.5" fill="#c97b4a"/></svg></button></div><div id="bathTools"><button id="tShampoo" aria-label="Şampuan"><svg viewBox="0 0 48 48"><rect x="17" y="4" width="14" height="8" rx="2" fill="#7b6cf0"/><rect x="12" y="12" width="24" height="32" rx="9" fill="#ff7fb0"/><circle cx="24" cy="28" r="7" fill="#fff"/><circle cx="21" cy="26" r="2.4" fill="#ff7fb0"/><circle cx="27" cy="30" r="2" fill="#7cd3ff"/></svg></button><button id="tSoap" aria-label="Sabun"><svg viewBox="0 0 48 48"><rect x="6" y="22" width="34" height="18" rx="8" fill="#ffd23f"/><rect x="10" y="25" width="26" height="6" rx="3" fill="#fff3a8"/><circle cx="14" cy="15" r="6" fill="#fff" stroke="#9fdcf7" stroke-width="2"/><circle cx="28" cy="10" r="4.5" fill="#fff" stroke="#9fdcf7" stroke-width="2"/><circle cx="38" cy="17" r="3.5" fill="#fff" stroke="#9fdcf7" stroke-width="2"/></svg></button><button id="showerBtn" aria-label="Duşu aç kapa"></button><button id="bGun" aria-label="Baloncuk tabancası"></button><button id="tBathTowel" aria-label="Havlu ile kurula" style="background:#ffd6e6"><svg viewBox="0 0 48 48"><rect x="10" y="6" width="28" height="36" rx="6" fill="#ff8fb8"/><rect x="10" y="14" width="28" height="4" fill="#fff"/><rect x="10" y="30" width="28" height="4" fill="#fff"/><rect x="6" y="4" width="36" height="5" rx="2.5" fill="#c97b4a"/></svg></button></div>
 <div id="gun"></div>
 <nav id="bar">
   <button id="bFood" style="--b:#ff5d8f" aria-label="Mutfak, yemek ver"></button>
@@ -454,11 +454,11 @@ let blanket;
  box(2.2,.5,.9,'#ffd6e3',[0,.35,.1],W);}
 
 /* ---------- spots & camera ---------- */
-const SPOTS={bedSit:{room:'bed',pos:[-.4,1.43,-.45],pose:'sit',ry:1.05},sink:{room:'bath',pos:[1.98,.26,-2.5],pose:'stand',ry:Math.PI-.8},
+const SPOTS={bedSit:{room:'bed',pos:[-.4,1.43,-.45],pose:'sit',ry:1.05},sink:{room:'bath',pos:[2.2,0,-3.0],pose:'stand',ry:0},
  home:{room:'home',pos:[0,0,.3],pose:'stand'},
  kitchen:{room:'kitchen',pos:[0,1.02,0],pose:'sit'},
  tub:{room:'bath',pos:[-1.3,.2,0],pose:'tub'},
- potty:{room:'bath',pos:[1.8,.2,.2],pose:'sit'},
+ potty:{room:'bath',pos:[1.8,.58,.3],pose:'sit'},
  bathStand:{room:'bath',pos:[.4,0,.8],pose:'stand'},
  bed:{room:'bed',pos:[-1.5,1.86,-.4],pose:'lie',rx:-Math.PI/2},
  bedStand:{room:'bed',pos:[.4,0,.4],pose:'stand'},
@@ -469,7 +469,7 @@ const camPos=new V3(),camLook=new V3(),wantPos=new V3(),wantLook=new V3();
 let fitDist=10;
 function fitCamera(){const w=innerWidth,h=innerHeight;R.setSize(w,h,false);cam.aspect=w/h;const t=Math.tan(THREE.MathUtils.degToRad(cam.fov/2));fitDist=Math.max(3.25/t,2.35/(t*cam.aspect));cam.updateProjectionMatrix()}
 function camFor(){const s=SPOTS[spot];
- if(spot==='sink'){wantLook.set(2.12,1.4,-2.9);wantPos.set(2.12+fitDist*.97,2.6,-2.9+fitDist*.2);return}
+ if(headDry&&spot==='bathStand'){wantLook.set(.4,1.75,.8);wantPos.set(.4,2.05,.8+fitDist*.55);return}if(spot==='sink'){wantLook.set(2.2,1.35,-2.75);wantPos.set(2.2+fitDist*.14,1.55,-2.75+fitDist*.6);return}
  if(s.pose==='lie'){wantLook.set(s.pos[0],1.9,s.pos[2]-1.5);wantPos.set(s.pos[0]+.4,1.9+fitDist*.86,s.pos[2]-1.5+fitDist*.5);return}
  const sh=$('closet').classList.contains('open')?.85:$('tray').classList.contains('open')?.8:0,ty=s.pos[1]+(s.pose==='stand'?1.65:1.55)-sh*1.25,d=fitDist*(1+sh*.18);wantLook.set(s.pos[0],ty,s.pos[2]);wantPos.set(s.pos[0]*.7,ty+.45+d*.06,s.pos[2]+d)}
 addEventListener('resize',()=>{fitCamera();camFor()});fitCamera();
@@ -477,7 +477,7 @@ function placeBear(){const s=SPOTS[spot];bearRoot.position.set(s.pos[0],s.pos[1]
 function showRoom(n){room=n;for(const k in rooms)rooms[k].visible=k===n;scene.background.copy(rooms[n].userData.bg)}
 async function go(to){if(to===spot&&room===SPOTS[to].room)return;const f=$('fade');
  const instant=!room;if(!instant){f.style.opacity=1;await wait(290)}
- if(to!=='bedSit'&&to!=='bed')bedReady=false;if(to!=='tub')endBath();if(to!=='sink')endWash();spot=to;showRoom(SPOTS[to].room);placeBear();camFor();camPos.copy(wantPos);camLook.copy(wantLook);anim=null;
+ if(to!=='bedSit'&&to!=='bed')bedReady=false;if(headDry&&to!=='bathStand'){stopDry();dress()}if(to!=='tub')endBath();if(to!=='sink')endWash();spot=to;showRoom(SPOTS[to].room);placeBear();camFor();camPos.copy(wantPos);camLook.copy(wantLook);anim=null;
  if(!instant){await wait(60);f.style.opacity=0}}
 showRoom('home');placeBear();camFor();camPos.copy(wantPos);camLook.copy(wantLook);room='home';
 
@@ -695,60 +695,75 @@ function stick(o,h,d){const p=outPt(h,d),vi=nearestVert(h.point);skinPos(vi,_sv)
 function trackStuck(){if(!B3.mesh)return;const list=foams.concat(Object.values(dollops));for(const o of list){const u=o.userData;if(u.vi===undefined)continue;skinPos(u.vi,_sv);o.position.copy(_sv).add(u.off)}}
 function hostOf(h){const plushG=h.object.parent;return plushG&&plushG.parent}
 function outPt(h,d){const p=h.point.clone();if(h.face){const n=h.face.normal.clone().transformDirection(h.object.matrixWorld);p.addScaledVector(n,d)}return p}
-function placeDollop(h){const d=new THREE.Group();const sc=1;
+function placeDollop(h){if(nearEye(h.point)){say('Gözlerine değil, başının üstüne!',2000);return}const d=new THREE.Group();const sc=1;
  [[0,0,0,.17],[.1,.07,.03,.11],[-.09,.06,.04,.1],[.02,.15,.03,.08]].forEach(([x,y,z,r])=>{const m=new THREE.Mesh(FOAMG2,DOLM[bathTool]);m.position.set(x*sc,y*sc,z*sc);m.scale.set(r*sc,r*sc*.8,r*sc);d.add(m)});
  stick(d,h,.08);d.userData.tool=bathTool;d.userData.amt=1;dollops[bathTool]=d;tone(300,140,.18,'sine',.15);noise(.12,900,400,.2,0,1);say('Şimdi ovala, köpürsün!',1800)}
 function clearDollops(){for(const k in dollops){const d=dollops[k];d&&d.parent&&d.parent.remove(d);delete dollops[k]}}
-function addFoam(h,big){if(h.point.distanceTo(lastFoam)<.09)return;lastFoam.copy(h.point);
+function nearEye(p){if(!B3.headA)return false;const l=B3.headA.worldToLocal(p.clone());return l.z>-.1&&Math.abs(Math.abs(l.x)-.35)<.24&&Math.abs(l.y-.02)<.24}
+function addFoam(h,big){if(nearEye(h.point))return;if(h.point.distanceTo(lastFoam)<.09)return;lastFoam.copy(h.point);
  const dl=dollops[bathTool];if(dl){dl.userData.amt=Math.max(.25,dl.userData.amt-.03);dl.scale.setScalar(dl.userData.amt)}
  if(foams.length>80){const o=foams.shift();o.parent&&o.parent.remove(o)}
  const f=makeLather(bathTool,big?1.3:1.1);f.scale.setScalar(.01);stick(f,h,.04);f.userData.g=0;f.userData.life=1;foams.push(f);
  if(Math.random()<.3){const m=new THREE.Mesh(sbubGeo,sbubMat);const r=.035+Math.random()*.045;m.userData={sbub:true,r,age:0,life:2+Math.random()*2.5,ph:Math.random()*6.28,v:new V3((Math.random()-.5)*.5,.7+Math.random()*.5,(Math.random()-.5)*.4+.3)};m.scale.setScalar(.01);m.position.copy(h.point);m.renderOrder=20;scene.add(m);sbubs.push(m)}
  soap++;S.clean=Math.min(96,S.clean+1.5);dirtMat.opacity=Math.max(0,dirtMat.opacity-.03);noise(.06,2800+Math.random()*900,1400,.1,0,1.6);
- if(soap%12===0&&!anim){SND.giggle();play('giggle',800)}}
+ if(soap%12===0)SND.giggle()}
 let drying=false,dried=false,washing=false,tapOn=false,handSoap=0,washRinsed=false,washT=0;const handFoams=[];
 const SINKPT=new V3(2.2,1.4,-2.7),SPOUT=new V3(2.2,1.47,-3.08);
-const MOUTH=new V3(2.2,1.52,-2.86);
+const MOUTH=new V3(2.27,1.49,-2.6);
+function makeSink(parent){const g=new THREE.Group(),white=new THREE.MeshStandardMaterial({color:'#ffffff',roughness:.25}),pink=new THREE.MeshStandardMaterial({color:'#ff9fc2',roughness:.4}),chrome=new THREE.MeshStandardMaterial({color:'#dfe6ec',metalness:.6,roughness:.18});
+ const ped=new THREE.Mesh(new THREE.CylinderGeometry(.13,.22,.95,24),white);ped.position.set(2.2,.475,-2.45);ped.castShadow=true;g.add(ped);
+ const bowl=new THREE.Group();bowl.position.set(2.2,1.15,-2.45);bowl.scale.set(1.35,1,1.1);g.add(bowl);
+ const prof=[[0,-.22],[.2,-.21],[.3,-.15],[.36,-.06],[.38,0]].map(([x,y])=>new THREE.Vector2(x,y));const bm=new THREE.Mesh(new THREE.LatheGeometry(prof,40),new THREE.MeshStandardMaterial({color:'#ffffff',roughness:.2,side:THREE.DoubleSide}));bm.castShadow=true;bowl.add(bm);
+ const rim=new THREE.Mesh(new THREE.TorusGeometry(.38,.035,12,48),pink);rim.rotation.x=Math.PI/2;bowl.add(rim);
+ const water=new THREE.Mesh(new THREE.CircleGeometry(.2,32),new THREE.MeshStandardMaterial({color:'#bfe9ff',roughness:.05,transparent:true,opacity:.6}));water.rotation.x=-Math.PI/2;water.position.y=-.2;bowl.add(water);
+ const post=new THREE.Mesh(new THREE.CylinderGeometry(.035,.045,.42,16),chrome);post.position.set(2.73,1.36,-2.55);g.add(post);
+ const c=new THREE.CatmullRomCurve3([new V3(2.73,1.56,-2.55),new V3(2.62,1.63,-2.57),new V3(2.42,1.6,-2.59),MOUTH.clone().add(new V3(0,.03,0))]);g.add(new THREE.Mesh(new THREE.TubeGeometry(c,20,.03,10),chrome));
+ const tip=new THREE.Mesh(new THREE.CylinderGeometry(.034,.03,.05,12),chrome);tip.position.copy(MOUTH).add(new V3(0,.02,0));g.add(tip);
+ [['#ff5d73',.05],['#4fb7ff',-.05]].forEach(([col,dz])=>{const k=new THREE.Mesh(new THREE.SphereGeometry(.045,12,10),new THREE.MeshStandardMaterial({color:col,roughness:.3}));k.position.set(2.73,1.42,-2.55+dz*1.6);g.add(k)});
+ parent.add(g);g.userData.prop='sink';return g}
 function waterArc(){if(B3.arc)return B3.arc;
- const pipe=new THREE.Group(),chrome=new THREE.MeshStandardMaterial({color:'#dfe6ec',metalness:.6,roughness:.18});
- const c1=new THREE.CatmullRomCurve3([SPOUT.clone().add(new V3(0,.06,0)),new V3(2.2,1.62,-3.0),MOUTH.clone().add(new V3(0,.03,0))]);pipe.add(new THREE.Mesh(new THREE.TubeGeometry(c1,16,.028,10),chrome));rooms.bath.add(pipe);B3.spoutPipe=pipe;
- const t=canvasTex((x,s2)=>{const g=x.createLinearGradient(0,0,s2,0);g.addColorStop(0,'#9fdcff');g.addColorStop(.5,'#ffffff');g.addColorStop(1,'#9fdcff');x.fillStyle=g;x.fillRect(0,0,s2,s2);x.fillStyle='#ffffff99';for(let i=0;i<10;i++)x.fillRect(0,(i*37)%s2,s2,4)},[1,3],64);
- const m=new THREE.Mesh(new THREE.CylinderGeometry(.03,.04,1,12,1,true),new THREE.MeshStandardMaterial({map:t,transparent:true,opacity:.78,roughness:.05,emissive:'#6fcfff',emissiveIntensity:.35,depthWrite:false}));
- m.visible=false;m.castShadow=false;rooms.bath.add(m);B3.arc=m;const bottom=1.12;
- setInterval(()=>{if(!m.visible)return;t.offset.y+=.15;let low=bottom;if(B3.ready){const hm=B3.bones.RightHand.getWorldPosition(new V3()).add(B3.bones.LeftHand.getWorldPosition(new V3())).multiplyScalar(.5);if(Math.hypot(hm.x-MOUTH.x,hm.z-MOUTH.z)<.14)low=Math.max(bottom,hm.y+.05)}
+ const t=canvasTex((x,s2)=>{const gr=x.createLinearGradient(0,0,s2,0);gr.addColorStop(0,'#7fd0ff');gr.addColorStop(.5,'#ffffff');gr.addColorStop(1,'#7fd0ff');x.fillStyle=gr;x.fillRect(0,0,s2,s2);x.fillStyle='#ffffffaa';for(let i=0;i<10;i++)x.fillRect(0,(i*37)%s2,s2,5)},[1,3],64);
+ const m=new THREE.Mesh(new THREE.CylinderGeometry(.045,.06,1,14,1,true),new THREE.MeshStandardMaterial({map:t,color:'#8fdcff',transparent:true,opacity:.92,roughness:.05,emissive:'#3fb8ff',emissiveIntensity:.6,depthWrite:false}));
+ m.visible=false;m.castShadow=false;rooms.bath.add(m);B3.arc=m;const bottom=.95;
+ setInterval(()=>{if(!m.visible)return;t.offset.y+=.15;let low=bottom;if(B3.ready){const hm=B3.bones.RightHand.getWorldPosition(new V3()).add(B3.bones.LeftHand.getWorldPosition(new V3())).multiplyScalar(.5);if(Math.hypot(hm.x-MOUTH.x,hm.z-MOUTH.z)<.16)low=Math.max(bottom,hm.y+.04)}
   const h=MOUTH.y-low;m.scale.set(1,h,1);m.position.set(MOUTH.x,low+h/2,MOUTH.z);B3.handMid=new V3(MOUTH.x,low,MOUTH.z)},50);return m}
 function startWash(){washing=true;drying=false;dried=false;towelHeld=false;waterArc();tapOn=false;handSoap=0;washRinsed=false;$('sinkTools').style.display='flex';say('Musluğu aç, ellerini yıkasın!',2800)}
 function endWash(){if(!washing)return;washing=false;if(B3.arc)B3.arc.visible=false;if(B3.towel)B3.towel.visible=false;if(tapOn){tapOn=false;waterSound(false)}$('tTap').classList.remove('on');$('sinkTools').style.display='none';handFoams.forEach(f=>f.parent&&f.parent.remove(f));handFoams.length=0}
 function setTap(on){if(!washing)return;tapOn=on;waterArc().visible=on;waterSound(on);$('tTap').classList.toggle('on',on);tone(on?500:800,on?900:400,.1,'sine',.12);
  if(on&&!handSoap)say('Şimdi sabun ver!',2000);if(!on&&washRinsed&&!dried)say('Şimdi havluyla kurula!',2400)}
 function soapHands(){if(!washing)return;if(!B3.ready)return;handSoap++;noise(.15,2600,1200,.15,0,1.4);
- ['RightHand','LeftHand'].forEach(n=>{const b=B3.bones[n],sc=1/b.getWorldScale(new V3()).x;for(let c=0;c<2;c++){const f=makeLather('soap',1.15);f.position.set((Math.random()-.5)*.06*sc,(.05+Math.random()*.07)*sc,(Math.random()-.5)*.06*sc);f.userData={life:1,sc};f.scale.setScalar(sc);b.add(f);handFoams.push(f)}});washT=now();say(tapOn?'Ovala ovala, durula!':'Musluğu aç, durulasın!',2200)}
+ ['RightHand','LeftHand'].forEach(n=>{const b=B3.bones[n],sc=1/b.getWorldScale(new V3()).x;for(let c=0;c<3;c++){const f=makeLather('soap',2.3);f.position.set((Math.random()-.5)*.06*sc,(.05+Math.random()*.07)*sc,(Math.random()-.5)*.06*sc);f.userData={life:1,sc};f.scale.setScalar(sc);b.add(f);handFoams.push(f)}});washT=now();say(tapOn?'Ovala ovala, durula!':'Musluğu aç, durulasın!',2200)}
 let towelHeld=false;
-function getTowel(){return B3.towel||(B3.towel=(()=>{const g=new THREE.Mesh(new THREE.BoxGeometry(.42,.08,.3),new THREE.MeshStandardMaterial({map:canvasTex((x,s2)=>{x.fillStyle='#ff8fb8';x.fillRect(0,0,s2,s2);x.fillStyle='#fff';for(let i=0;i<s2;i+=16)x.fillRect(0,i,s2,5)},[2,2],64),roughness:1}));g.castShadow=false;rooms.bath.add(g);return g})())}
-async function dryBath(){if(!bathing||busy)return;if(foams.length||Object.keys(dollops).length){say('Önce duşla köpükleri durula!',2200);return}if(showerOn)setShower(false);
- B3.needDry=false;busy=true;const g=ACT;try{await go('bathStand');busy=true;const tw=getTowel();tw.visible=true;noise(2.5,900,500,.08,0,.8);say('Kurula kurula!',1800);
-  const q=B3.root.getWorldQuaternion(new THREE.Quaternion()),fw=new V3(0,0,1).applyQuaternion(q),lat=new V3(1,0,0).applyQuaternion(q);
-  const P=n=>B3.bones[n].getWorldPosition(new V3());const pts=[P('Head').addScaledVector(fw,.25).add(new V3(0,.15,0)),P('Spine2').addScaledVector(fw,.35),P('Spine').addScaledVector(fw,.4)];
-  const t0=now();while(now()-t0<3600){if(g!==ACT)throw ABORT;const k=Math.min(2,((now()-t0)/1200)|0),c=pts[k].clone().addScaledVector(lat,Math.sin(now()/110)*.12).add(new V3(0,Math.cos(now()/90)*.05,0));B3.rubPt=c;tw.position.copy(c).addScaledVector(fw,.04);tw.rotation.set(1.3,Math.atan2(fw.x,fw.z),Math.sin(now()/100)*.3);await new Promise(r=>requestAnimationFrame(r))}
-  B3.rubPt=null;tw.visible=false;S.clean=100;dirtMat.opacity=0;render();SND.tada();burst(P('Head').add(new V3(0,.6,0)),24);say('Tertemiz ve kupkuru!',2000);await play('happy',1400)}catch(e){}finally{B3.rubPt=null;if(B3.towel)B3.towel.visible=false;busy=false}}
+function getTowel(){return B3.towel||(B3.towel=(()=>{const g=new THREE.Mesh(new THREE.PlaneGeometry(.6,.42,6,4),new THREE.MeshStandardMaterial({map:canvasTex((x,s2)=>{x.fillStyle='#ff8fb8';x.fillRect(0,0,s2,s2);x.fillStyle='#fff';for(let i=0;i<s2;i+=16)x.fillRect(0,i,s2,5)},[2,2],64),roughness:1,side:THREE.DoubleSide}));g.castShadow=false;rooms.bath.add(g);return g})())}
+var headDry=false,dryN=0;const lastDry=new V3(99,99,99);
+async function dryBath(){if(!bathing||busy)return;if(foams.length||Object.keys(dollops).length){say('Önce duşla köpükleri durula!',2200);return}if(showerOn)setShower(false);B3.needDry=false;
+ busy=true;try{await go('bathStand')}catch(e){}busy=false;
+ for(const id in CLOTHES)if(CLOTHES[id].parts)CLOTHES[id].parts.forEach(m=>m.visible=false);buildCloth('robe').forEach(m=>m.visible=true);noise(.3,1200,600,.15,0,1);
+ headDry=true;dryN=0;const tc=$('towelCur');tc.style.display='block';tc.style.left=(innerWidth/2-40)+'px';tc.style.top=(innerHeight*.3)+'px';say('Bornozunu giydi! Parmağınla başını kurula!',3000)}
+function rubDry(hb){const pt=partOf(hb.object);if(pt!=='head'&&pt!=='nose'){if(now()-hintT>2000){hintT=now();say('Başını kurula!',1400)}return}
+ if(hb.point.distanceTo(lastDry)<.06)return;lastDry.copy(hb.point);dryN++;
+ for(let k=0;k<3;k++){const m=new THREE.Mesh(dropGeo,dropMat);m.position.copy(hb.point);m.scale.set(.02,.035,.02);particle(m,new V3((Math.random()-.5)*1.6,.6+Math.random()*.8,(Math.random()-.5)*1.2+.4),.5,-7)}
+ noise(.08,1500+Math.random()*500,900,.1,0,1);if(dryN%10===0)SND.giggle();if(dryN>=30)finishDry()}
+function stopDry(){headDry=false;$('towelCur').style.display='none'}
+async function finishDry(){stopDry();S.clean=100;dirtMat.opacity=0;render();SND.tada();burst(B3.bones.Head.getWorldPosition(new V3()).add(new V3(0,.6,0)),26);say('Kupkuru oldum!',2000);try{await play('happy',1400)}catch(e){}setTimeout(()=>{if(!headDry)dress()},7000)}
 async function dryHands(){if(!washing||drying)return;if(tapOn)setTap(false);drying=true;handFoams.forEach(f=>f.parent&&f.parent.remove(f));handFoams.length=0;
  const tw=getTowel();
  tw.visible=true;towelHeld=true;noise(1.6,900,500,.08,0,.8);say('Kurula kurula!',1500);await wait(2300);tw.visible=false;towelHeld=false;drying=false;dried=true;finishWash()}
 async function finishWash(){if(!washing)return;washing=false;$('sinkTools').style.display='none';busy=true;SND.tada();burst(new V3(2.2,2.6,-2.2),28);say('Ellerim tertemiz!',2200);await play('happy',1300);busy=false;washing=true;endWash();go('bathStand')}
-setInterval(()=>{if(!washing||!tapOn)return;for(let k=0;k<3;k++){const m=new THREE.Mesh(dropGeo,dropMat);m.position.copy(B3.handMid||MOUTH).add(new V3((Math.random()-.5)*.06,0,(Math.random()-.5)*.06));m.scale.set(.02,.03,.02);particle(m,new V3((Math.random()-.5)*.5,.4+Math.random()*.3,(Math.random()-.5)*.5),.14,-9)}
- if(handSoap&&now()-washT>1800&&handFoams.length){for(let k=handFoams.length-1;k>=0;k--){const f=handFoams[k];f.userData.life-=.04;f.scale.setScalar(f.userData.sc*Math.max(.01,f.userData.life));if(f.userData.life<=0){f.parent&&f.parent.remove(f);handFoams.splice(k,1)}}
+setInterval(()=>{if(!washing||!tapOn)return;for(let k=0;k<3;k++){const m=new THREE.Mesh(dropGeo,dropMat);m.position.copy(B3.handMid||MOUTH).add(new V3((Math.random()-.5)*.08,0,(Math.random()-.5)*.08));m.scale.set(.02,.035,.02);particle(m,new V3((Math.random()-.5)*.6,.3+Math.random()*.3,(Math.random()-.5)*.4),.16,-9)}
+ if(handSoap&&now()-washT>3200&&handFoams.length){for(let k=handFoams.length-1;k>=0;k--){const f=handFoams[k];f.userData.life-=.02;f.scale.setScalar(f.userData.sc*Math.max(.01,f.userData.life));if(f.userData.life<=0){f.parent&&f.parent.remove(f);handFoams.splice(k,1)}}
   if(!handFoams.length&&!washRinsed){washRinsed=true;SND.pop();say('Durulandı! Musluğu kapat.',2600)}}},50);
 function clearFoam(){foams.forEach(f=>f.parent&&f.parent.remove(f));foams.length=0;clearDollops()}
 function endBath(){if(!bathing)return;bathing=false;if(showerOn)setShower(false);clearFoam();soap=0;$('bathTools').style.display='none';if(gunOn)setGun(false);render()}
 async function bath(){if(busy||playing)return;if(bathing)return;if(sleeping)await wake();tray(false);closet(false);busy=true;await go('tub');SND.splash();
- bathing=true;soap=0;$('bathTools').style.display='flex';selTool('soap');busy=false;play('happy',900)}
+ bathing=true;soap=0;$('bathTools').style.display='flex';selTool('soap');busy=false;SND.giggle()}
 function bathTick(dt,t){if(!bathing)return;trackStuck();
  if(showerOn){const hp=showerHead.getWorldPosition(new V3()),n=Math.random()<.5?3:2;
   for(let k=0;k<n;k++){const m=new THREE.Mesh(dropGeo,dropMat);const a=Math.random()*6.28,r=Math.random()*.35;m.position.set(hp.x+Math.cos(a)*r,hp.y-.25,hp.z+Math.sin(a)*r*.6);m.scale.set(.022,.11,.022);particle(m,new V3((Math.random()-.5)*.3,-5.5,1.1+Math.random()*.6),.55,-8)}
   let rinsed=false;for(let k=foams.length-1;k>=0;k--){const f=foams[k];f.userData.life-=dt*(.55+Math.random()*.5);if(f.userData.life<=0){f.parent&&f.parent.remove(f);foams.splice(k,1);rinsed=true}}
   if(showerOn)for(const k in dollops){const d=dollops[k];d.userData.amt-=dt*.5;d.scale.setScalar(Math.max(.01,d.userData.amt));if(d.userData.amt<=0){d.parent&&d.parent.remove(d);delete dollops[k]}}
-  if(rinsed&&!foams.length&&soap>=8){soap=0;S.clean=100;dirtMat.opacity=0;render();SND.tada();burst(new V3(-1.3,3.4,.6),28);setTimeout(()=>{if(bathing){setShower(false);B3.needDry=true;say('Şimdi havluyla kurula!',2400)}},600);play('happy',1300)}
-  if(!anim&&Math.random()<dt*.25)play('giggle',700)}
+  if(rinsed&&!foams.length&&soap>=8){soap=0;S.clean=100;dirtMat.opacity=0;render();SND.tada();burst(new V3(-1.3,3.4,.6),28);setTimeout(()=>{if(bathing){setShower(false);B3.needDry=true;say('Şimdi havluyla kurula!',2400)}},600)}
+  if(Math.random()<dt*.15)SND.giggle()}
  for(const f of foams){const u=f.userData;u.g=Math.min(1,u.g+dt*5);f.scale.setScalar(Math.max(.01,u.g*Math.min(1,u.life*1.4)));f.rotation.z=Math.sin(t*3+f.id)*.05;for(const m of f.children){const u=m.userData;if(u.r)m.scale.setScalar(u.r*(1+Math.sin(t*4+u.ph)*.06))}}}
 
 /* ---------- bubble gun ---------- */
@@ -838,15 +853,15 @@ let drag=null,spinTarget=0,spinCur=0;
 const shown=o=>{while(o){if(!o.visible)return false;o=o.parent}return true};
 function hit(e,objs){ndc.set(e.clientX/innerWidth*2-1,-(e.clientY/innerHeight)*2+1);ray.setFromCamera(ndc,cam);return ray.intersectObjects(objs,true).find(h=>shown(h.object)&&!h.object.isSkinnedMesh)}
 document.addEventListener('pointerdown',()=>{lastTouch=now();hideHand()},true);
-canvas.addEventListener('pointerdown',e=>{ac();if(washing&&B3.props&&B3.props.sink&&hit(e,[B3.props.sink])){setTap(!tapOn);return}
+canvas.addEventListener('pointerdown',e=>{ac();if(headDry){const tc=$('towelCur');tc.style.left=(e.clientX-40)+'px';tc.style.top=(e.clientY-40)+'px';const hb=hit(e,[bear]);if(hb)rubDry(hb);drag={dry:true};try{canvas.setPointerCapture(e.pointerId)}catch(err){}return}if(washing&&B3.props&&B3.props.sink&&hit(e,[B3.props.sink])){setTap(!tapOn);return}
  if(sbubs.length){const hb=hit(e,sbubs);if(hb){popBub(hb.object);return}}
  if(gunOn&&!playing){gunDrag={t:0};shoot({clientX:e.clientX,clientY:e.clientY,follow:true});try{canvas.setPointerCapture(e.pointerId)}catch(err){}return}
  if(bathing&&!busy){if(hit(e,[showerHead])){setShower(!showerOn);return}const hb=hit(e,[bear]);if(hb){if(gunOn){}else if(!dollops[bathTool]){if(now()-hintT>2000){hintT=now();say(bathTool==='shampoo'?'Şampuanı tut, başına götür!':'Sabunu tut, gövdesine götür!',2000)}}else if(foamOK(hb))addFoam(hb,bathTool==='shampoo');drag={foam:true};try{canvas.setPointerCapture(e.pointerId)}catch(err){}return}}
  if(playing){const h=hit(e,balloons);if(h){let o=h.object;while(o&&!(o.userData&&o.userData.isBalloon))o=o.parent;if(o)popBalloon(o)}return}
  drag={x:e.clientX,start:spinTarget,moved:false};try{canvas.setPointerCapture(e.pointerId)}catch(err){}});
 let gunDrag=null;
-canvas.addEventListener('pointermove',e=>{if(gunDrag&&gunOn){const t=now();if(t-gunDrag.t>110){gunDrag.t=t;shoot({clientX:e.clientX,clientY:e.clientY,follow:true})}else{const gi=$('gun');gi.style.left=(e.clientX-gi.offsetWidth*.12)+'px';gi.style.top=(e.clientY-gi.offsetHeight*.18)+'px'}return}if(!drag)return;if(drag.foam){const hb=hit(e,[bear]);if(hb&&dollops[bathTool]&&foamOK(hb,true))addFoam(hb,bathTool==='shampoo');return}const dx=e.clientX-drag.x;if(Math.abs(dx)>8)drag.moved=true;if(drag.moved&&SPOTS[spot].pose==='stand'&&!busy)spinTarget=drag.start+dx*.012});
-canvas.addEventListener('pointerup',async e=>{if(gunDrag){gunDrag=null;return}if(!drag)return;const d=drag;drag=null;if(d.foam)return;if(d.moved){if(Math.abs(spinTarget)>2)SND.giggle();return}
+canvas.addEventListener('pointermove',e=>{if(headDry){const tc=$('towelCur');tc.style.left=(e.clientX-40)+'px';tc.style.top=(e.clientY-40)+'px';if(drag&&drag.dry){const hb=hit(e,[bear]);if(hb)rubDry(hb)}return}if(gunDrag&&gunOn){const t=now();if(t-gunDrag.t>110){gunDrag.t=t;shoot({clientX:e.clientX,clientY:e.clientY,follow:true})}else{const gi=$('gun');gi.style.left=(e.clientX-gi.offsetWidth*.12)+'px';gi.style.top=(e.clientY-gi.offsetHeight*.18)+'px'}return}if(!drag)return;if(drag.foam){const hb=hit(e,[bear]);if(hb&&dollops[bathTool]&&foamOK(hb,true))addFoam(hb,bathTool==='shampoo');return}const dx=e.clientX-drag.x;if(Math.abs(dx)>8)drag.moved=true;if(drag.moved&&SPOTS[spot].pose==='stand'&&!busy)spinTarget=drag.start+dx*.012});
+canvas.addEventListener('pointerup',async e=>{if(drag&&drag.dry){drag=null;return}if(gunDrag){gunDrag=null;return}if(!drag)return;const d=drag;drag=null;if(d.foam)return;if(d.moved){if(Math.abs(spinTarget)>2)SND.giggle();return}
  const h=hit(e,[bear]);if(!h){tray(false);closet(false);return}
  if(sleeping){SND.boop();wake();return}
  if(busy)return;let o=h.object,part='';while(o&&!part){part=o.userData.part||'';o=o.parent}
@@ -1028,7 +1043,7 @@ loader.load('models/pofuduk.json',g=>{
  B3.mixer=new THREE.AnimationMixer(root);B3.actions={};B3.clips.forEach(c=>{const a=B3.mixer.clipAction(c);B3.actions[c.name]=a});
  B3.ready=true;dress();placeBear();setClip(wantClip());
 },undefined,e=>console.error('glb',e));
-B3.sitY=-.34;B3.idle='Happy_Sway_Standing';B3.spotY={tub:.42,kitchen:.05,potty:-.2,bedSit:-.05};B3.bed={x:-1.5,y:1.95,z:-.75,ry:0};
+B3.sitY=-.34;B3.idle='Happy_Sway_Standing';B3.spotY={tub:.58,kitchen:.05,potty:-.2,bedSit:-.05};B3.bed={x:-1.5,y:1.95,z:-.75,ry:0};
 placeBear=function(){_place();if(SPOTS[spot].ry)bearRoot.rotation.y=SPOTS[spot].ry;if(!B3.ready)return;
  if(spot==='bed'){bearRoot.position.set(B3.bed.x,B3.bed.y,B3.bed.z);bearRoot.rotation.set(0,B3.bed.ry,0)}
  else if(SPOTS[spot].pose!=='stand')bearRoot.position.y+=(B3.spotY[spot]!=null?B3.spotY[spot]:B3.sitY)};
@@ -1042,9 +1057,9 @@ applyPose=function(T,dt){if(!B3.ready)return _apply(T,dt);
  head.rotation.set(cur.hx,cur.hy,cur.hz);
  setClip(clipName);B3.mixer.update(dt);
  const hp=BONE('Hips');if(!sleeping){hp.position.x=B3.hipsRest.x;hp.position.z=B3.hipsRest.z}
- {const LEGS=['LeftUpLeg','LeftLeg','LeftFoot','RightUpLeg','RightLeg','RightFoot'];
-  if(!B3.tubLegs&&!anim&&curName==='Chair_Sit_Idle_F'){B3.tubT=(B3.tubT||0)+dt;if(B3.tubT>1.2){B3.tubLegs=LEGS.map(n=>B3.bones[n].quaternion.clone());B3.tubHip=hp.position.y}}
-  if(spot==='tub'&&B3.tubLegs){LEGS.forEach((n,i)=>B3.bones[n].quaternion.copy(B3.tubLegs[i]));hp.position.y=B3.tubHip}}
+ {const LEGS=['LeftUpLeg','LeftLeg','LeftFoot','RightUpLeg','RightLeg','RightFoot','Spine','Spine1','Spine2','Neck'];
+  if(!B3.tubLegs&&!anim&&curName==='Chair_Sit_Idle_F'){B3.tubT=(B3.tubT||0)+dt;if(B3.tubT>1.2){B3.tubLegs=LEGS.map(n=>B3.bones[n].quaternion.clone());B3.tubHip=hp.position.y;B3.tubHipQ=hp.quaternion.clone()}}
+  if(spot==='tub'&&B3.tubLegs){LEGS.forEach((n,i)=>B3.bones[n].quaternion.copy(B3.tubLegs[i]));hp.position.y=B3.tubHip;if(B3.tubHipQ)hp.quaternion.copy(B3.tubHipQ)}}
  B3.root.updateMatrixWorld(true);
  if(!clipAnim&&!sleeping)addRot('Head',cur.hx*.8,cur.hy*.8,cur.hz*.8);
  // eating with the paw
@@ -1055,10 +1070,10 @@ applyPose=function(T,dt){if(!B3.ready)return _apply(T,dt);
   const mt=bear.matrixWorld;for(const[sd,sx,ph]of[['Right',-1,0],['Left',1,Math.PI]]){const tg=new V3(sx*.12+Math.cos(tt+ph)*.07,1.05+Math.sin(tt+ph)*.06,.55).applyMatrix4(mt);ik(tg,w,sd)}B3.root.updateMatrixWorld(true)}
  if(B3.rubPt){const q=B3.root.getWorldQuaternion(new THREE.Quaternion()),lat=new V3(1,0,0).applyQuaternion(q);ik(B3.rubPt.clone().addScaledVector(lat,-.1),1,'Right');ik(B3.rubPt.clone().addScaledVector(lat,.1),1,'Left');B3.root.updateMatrixWorld(true)}
  {const want=washing&&spot==='sink'&&(tapOn||handSoap>0||drying)?1:0;B3.washW=(B3.washW||0)+(want-(B3.washW||0))*Math.min(1,dt*4);
-  if(B3.washW>.01){const tt=now()/(drying?90:120),rub=(handFoams.length||drying)?1:.3,q=B3.root.getWorldQuaternion(new THREE.Quaternion()),lat=new V3(1,0,0).applyQuaternion(q),fw=new V3(0,0,1).applyQuaternion(q);const base=MOUTH.clone();base.y=1.24+(drying?.12:0);addRot('Spine1',.32*B3.washW,0,0);addRot('Spine2',.18*B3.washW,0,0);B3.root.updateMatrixWorld(true);for(const[sd,sx,ph]of[['Right',-1,0],['Left',1,Math.PI]]){const tg=base.clone().addScaledVector(lat,sx*.07+Math.cos(tt+ph)*.045*rub).add(new V3(0,Math.sin(tt+ph)*.035*rub,0));ik(tg,B3.washW,sd)}B3.root.updateMatrixWorld(true);if(towelHeld&&B3.towel){const hm=B3.bones.RightHand.getWorldPosition(new V3()).add(B3.bones.LeftHand.getWorldPosition(new V3())).multiplyScalar(.5);B3.towel.position.copy(hm);B3.towel.rotation.set(Math.sin(now()/90)*.25,-.8,Math.cos(now()/110)*.2)}}}
+  if(B3.washW>.01){const tt=now()/(drying?90:120),rub=(handFoams.length||drying)?1:.3,q=B3.root.getWorldQuaternion(new THREE.Quaternion()),lat=new V3(1,0,0).applyQuaternion(q),fw=new V3(0,0,1).applyQuaternion(q);const base=MOUTH.clone();base.y=1.27+(drying?.2:0);if(drying)base.z+=.05;addRot('Spine1',.12*B3.washW,0,0);B3.root.updateMatrixWorld(true);for(const[sd,sx,ph]of[['Right',-1,0],['Left',1,Math.PI]]){const tg=base.clone().addScaledVector(lat,sx*.07+Math.cos(tt+ph)*.045*rub).add(new V3(0,Math.sin(tt+ph)*.035*rub,0));ik(tg,B3.washW,sd)}B3.root.updateMatrixWorld(true);if(towelHeld&&B3.towel){const hm=B3.bones.RightHand.getWorldPosition(new V3()).add(B3.bones.LeftHand.getWorldPosition(new V3())).multiplyScalar(.5);B3.towel.position.copy(hm).add(new V3(0,0,.2));B3.towel.rotation.set(-.25+Math.sin(now()/90)*.12,0,Math.cos(now()/110)*.2)}}}
  if(B3.held){const H=B3.held,fw=new V3(0,0,1).applyQuaternion(bear.getWorldQuaternion(q1));B3.root.updateMatrixWorld(true);
   const tp=B3.palm(H.r),mw=mouth.getWorldPosition(new V3()),dv=tp.clone().sub(mw),dl=dv.length(),mind=.12+H.r*.75;if(dl<mind)tp.copy(mw).addScaledVector(dv.lengthSq()>1e-6?dv.normalize():fw.clone(),mind);H.f.position.lerp(tp,.6)}
- const shut=B3.lidForce||eyeMode!=='open'||sleeping;if(B3.texShut){const want=shut?B3.texShut:B3.texOpen;if(B3.mesh.material.map!==want)B3.mesh.material.map=want}else B3.lids.forEach(l=>l.visible=shut);
+ const shut=(B3.lidForce||eyeMode!=='open'||sleeping)&&!(bathing||headDry);if(B3.texShut){const want=shut?B3.texShut:B3.texOpen;if(B3.mesh.material.map!==want)B3.mesh.material.map=want}else B3.lids.forEach(l=>l.visible=shut);
  mouth.scale.y=.05+cur.mouth*.95;mouth.visible=cur.mouth>.07;tongue.visible=false};
 // clothes: skinned shells cut out of the bear mesh, so they follow every animation
 const REG={
@@ -1066,6 +1081,7 @@ const REG={
  hips:(n,y)=>n==='Hips'&&y<=.98,up:n=>/UpLeg/.test(n),leg:n=>/(Left|Right)Leg$/.test(n)};
 const SHAPE={tee:['top','hipTop','arm'],stripe:['top','hipTop','arm','fore'],rain:['top','hipTop','arm','fore'],dots:['top','hipTop','arm'],
  shorts:['hips','up'],tutu:['hips','up'],pants:['hips','up','leg'],dress:['top','hipTop','arm','hips','up'],pajama:['top','hipTop','arm','fore','hips','up','leg'],overalls:['top','hipTop','arm','hips','up','leg']};
+CLOTHES.robe={slot:'full',torso:dressF,sleeve:sleeveL,col:(p,c)=>{c.set(Math.sin(p.y*40)>.75?'#ffffff':'#ffb3d1');fab(c,p)},sc:PAT.solid('#ffb3d1')};SHAPE.robe=['top','hipTop','arm','fore','hips','up'];
 const toOld=(p,o)=>o.set(p.x*1.33,p.y*1.33-.6,p.z*1.33);
 function shellGeo(id){const d=CLOTHES[id],regs=SHAPE[id].map(r=>REG[r]),mesh=B3.mesh,g=mesh.geometry;
  const names=mesh.skeleton.bones.map(b=>b.name.replace(/^mixamorig:?/,''));
@@ -1108,7 +1124,7 @@ buildCloth=function(id){if(!B3.ready)return _build(id);const d=CLOTHES[id];if(d.
  const sk=new THREE.SkinnedMesh(shellGeo(id),new THREE.MeshStandardMaterial({vertexColors:true,roughness:.85,skinning:true,side:THREE.DoubleSide}));
  sk.position.copy(mesh.position);sk.quaternion.copy(mesh.quaternion);sk.scale.copy(mesh.scale);sk.frustumCulled=false;sk.castShadow=true;
  mesh.parent.add(sk);sk.bind(mesh.skeleton,mesh.bindMatrix);d.parts=[sk];
- if(id==='tutu'||id==='dress')d.parts.push(skirt(id));d.parts.forEach(m=>{m.visible=false;m.raycast=()=>{}});return d.parts};
+ if(id==='tutu'||id==='dress'||id==='robe')d.parts.push(skirt(id));d.parts.forEach(m=>{m.visible=false;m.raycast=()=>{}});return d.parts};
 clothPreview=function(id){if(!B3.ready)return _prev(id);const g=new THREE.Group(),geo=shellGeo(id);
  {const ix=geo.index,pa=geo.attributes.position,bb=new THREE.Box3(),v=new V3();if(ix){for(let i=0;i<ix.count;i++)bb.expandByPoint(v.fromBufferAttribute(pa,ix.getX(i)))}if(!bb.isEmpty())geo.boundingBox=bb}
  const m=new THREE.Mesh(geo,new THREE.MeshStandardMaterial({vertexColors:true,roughness:.85}));m.applyMatrix4(new THREE.Matrix4().copy(bear.matrixWorld).invert().multiply(B3.mesh.matrixWorld));g.add(m);
@@ -1129,7 +1145,7 @@ B3.layout=function(){const P=B3.props;for(const k in P)P[k]&&P[k].parent&&P[k].p
  // kitchen: table in front, chair behind the bear, fridge left
  P.table=placeProp('table',K,[0,0,1.75],{h:1.22});P.chair=placeProp('chair',K,[0,0,-.12],{h:B3.chairH||2.05});P.fridge=placeProp('fridge',K,[-3.75,0,-2.75],{h:3.9});
  // bath
- P.tub=placeProp('tub',BA,[-1.3,0,0],{h:1.5});P.potty=placeProp('potty',BA,[1.8,0,.3],{w:.85});P.sink=placeProp('sink',BA,[2.2,0,-3.15],{h:1.65});if(!B3.stool){B3.stool=new THREE.Group();B3.stool.position.set(2.06,0,-2.5);BA.add(B3.stool);box(1.05,.08,.8,'#7cd3ff',[0,.22,0],B3.stool);[-1,1].forEach(sx=>box(.08,.2,.7,'#2a9bd8',[sx*.45,.1,0],B3.stool));box(.6,.02,.4,'#ffd23f',[0,.265,0],B3.stool)}
+ P.tub=placeProp('tub',BA,[-1.3,0,0],{h:1.5});P.potty=placeProp('potty',BA,[1.8,0,.3],{w:1.55});P.sink=makeSink(BA);
  P.duck=placeProp('duck',duck,[0,-.2,0],{max:.55},-.5);if(P.duck)duck.position.set(.55,1.22,.2);
  // bedroom
  P.toybox=placeProp('toybox',rooms.home,[-3.3,0,-2.8],{w:1.7},.45);P.bed=placeProp('bed',BE,[-1.5,0,-1.25],{w:3.1});P.lamp=placeProp('lamp',BE,[.6,0,-3.1],{h:1.6});lamp.position.set(.6,1.8,-2.4);P.wardrobe=placeProp('wardrobe',BE,[2.8,0,-3.05],{w:2.7});
