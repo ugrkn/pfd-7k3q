@@ -76,7 +76,7 @@ header>*{pointer-events:auto}
 #bathTools{position:fixed;right:10px;top:21%;display:none;flex-direction:column;gap:12px;z-index:6}
 #bathTools button{touch-action:none;position:static;display:grid;width:clamp(60px,15vw,88px);aspect-ratio:1;border-radius:50%;border:5px solid #fff;place-items:center;box-shadow:0 5px 0 #0004;cursor:pointer;padding:9px;background:#fff1c9}
 #bathTools button img,#bathTools button svg{width:100%;height:100%;pointer-events:none}
-button.ghost{display:grid;place-items:center;box-sizing:border-box;border-radius:50%;border:5px solid #fff;background:#fff36b;padding:9px;box-shadow:0 8px 12px #0004;outline:none}button.ghost svg,button.ghost img{width:100%;height:100%;pointer-events:none}
+.toolGhost svg{width:100%;height:100%;display:block}
 #bathTools.dressed button:not(#tUndress){opacity:.3;pointer-events:none;filter:grayscale(1)}#bathTools.dressed #tUndress{animation:bob .5s infinite alternate;outline:5px solid #3b2314}
 #bathTools button.sel{outline:5px solid #3b2314;transform:scale(1.1);background:#fff36b}
 #tShampoo{background:#ffd6e6!important}#tSoap{background:#fff5c2!important}#bGun{background:#ffc2ec!important}#showerBtn{background:#7cd3ff!important}#showerBtn.on{background:#2a9bd8!important}
@@ -680,7 +680,7 @@ function setShower(on){showerOn=on;waterSound(on);$('showerBtn').classList.toggl
 let bathTool='soap',hintT=0;
 function partOf(o){let p='';while(o&&!p){p=o.userData.part||'';o=o.parent}return p}
 function foamOK(h,quiet){const pt=partOf(h.object),head=pt==='head'||pt==='nose';if(bathTool==='shampoo'&&!head){if(!quiet&&now()-hintT>2500){hintT=now();say('Şampuan başına!',1600)}return false}if(bathTool==='soap'&&head){if(!quiet&&now()-hintT>2500){hintT=now();say('Başına şampuan sür!',1600)}return false}return true}
-function selTool(t,quiet){bathTool=t;['tShampoo','tSoap','bGun'].forEach(id=>$(id).classList.remove('sel'));$({shampoo:'tShampoo',soap:'tSoap',gun:'bGun'}[t]).classList.add('sel');if((t==='gun')!==gunOn)setGun(t==='gun');if(t==='gun')say('Parmağını gezdir, baloncuk yap!',2400);else if(!quiet)say(t==='shampoo'?'Şampuanı tut, başına götür!':'Sabunu tut, gövdesine götür!',2200)}
+function selTool(t,quiet){bathTool=t;['tShampoo','tSoap','bGun'].forEach(id=>$(id).classList.remove('sel'));$({shampoo:'tShampoo',soap:'tSoap',gun:'bGun'}[t]).classList.add('sel');if((t==='gun')!==gunOn)setGun(t==='gun');if(t==='gun')say('Parmağını gezdir, baloncuk yap!',2400);else if(!quiet)say(t==='shampoo'?'Şampuanı tut, başında gezdir!':'Sabunu tut, gövdesinde gezdir!',2200)}
 const FOAMM2=new THREE.MeshStandardMaterial({color:'#ffffff',roughness:.28,metalness:0,emissive:'#eaf6ff',emissiveIntensity:.18}),FOAMG2=new THREE.SphereGeometry(1,10,8);
 const dollops={};const DOLM={shampoo:new THREE.MeshStandardMaterial({color:'#ff8fc0',roughness:.08,transparent:true,opacity:.85,emissive:'#ff4f9a',emissiveIntensity:.15}),soap:new THREE.MeshStandardMaterial({color:'#ffe066',roughness:.08,transparent:true,opacity:.85,emissive:'#ffc400',emissiveIntensity:.15})};
 const FOAMTEX=canvasTex((x,S)=>{x.fillStyle='#ffffff';x.fillRect(0,0,S,S);for(let i=0;i<420;i++){const cx=Math.random()*S,cy=Math.random()*S,r=2+Math.random()**2*14;x.beginPath();x.arc(cx,cy,r,0,7);x.fillStyle='rgba(255,255,255,.9)';x.fill();x.lineWidth=1+r*.08;x.strokeStyle='rgba(150,170,190,'+(.25+Math.random()*.25)+')';x.stroke();x.beginPath();x.arc(cx-r*.35,cy-r*.35,r*.22,0,7);x.fillStyle='#fff';x.fill()}},[1,1],256);
@@ -700,9 +700,9 @@ function stick(o,h,d){const p=outPt(h,d),vi=nearestVert(h.point);skinPos(vi,_sv)
 function trackStuck(){if(!B3.mesh)return;const list=foams.concat(Object.values(dollops));for(const o of list){const u=o.userData;if(u.vi===undefined)continue;skinPos(u.vi,_sv);o.position.copy(_sv).add(u.off)}}
 function hostOf(h){const plushG=h.object.parent;return plushG&&plushG.parent}
 function outPt(h,d){const p=h.point.clone();if(h.face){const n=h.face.normal.clone().transformDirection(h.object.matrixWorld);p.addScaledVector(n,d)}return p}
-function placeDollop(h){if(nearEye(h.point)){say('Gözlerine değil, başının üstüne!',2000);return}const d=new THREE.Group();const sc=1;
+function placeDollop(h,quiet){if(nearEye(h.point)){if(!quiet)say('Gözlerine değil, başının üstüne!',2000);return}const d=new THREE.Group();const sc=1;
  [[0,0,0,.17],[.1,.07,.03,.11],[-.09,.06,.04,.1],[.02,.15,.03,.08]].forEach(([x,y,z,r])=>{const m=new THREE.Mesh(FOAMG2,DOLM[bathTool]);m.position.set(x*sc,y*sc,z*sc);m.scale.set(r*sc,r*sc*.8,r*sc);d.add(m)});
- stick(d,h,.08);d.userData.tool=bathTool;d.userData.amt=1;dollops[bathTool]=d;tone(300,140,.18,'sine',.15);noise(.12,900,400,.2,0,1);say('Şimdi ovala, köpürsün!',1800)}
+ stick(d,h,.08);d.userData.tool=bathTool;d.userData.amt=1;dollops[bathTool]=d;tone(300,140,.18,'sine',.15);noise(.12,900,400,.2,0,1);if(!quiet)say('Şimdi ovala, köpürsün!',1800)}
 function clearDollops(){for(const k in dollops){const d=dollops[k];d&&d.parent&&d.parent.remove(d);delete dollops[k]}}
 function nearEye(p){if(!B3.headA)return false;const l=B3.headA.worldToLocal(p.clone());return l.z>-.1&&Math.abs(Math.abs(l.x)-.35)<.24&&Math.abs(l.y-.02)<.24}
 function addFoam(h,big){if(nearEye(h.point))return;if(h.point.distanceTo(lastFoam)<.09)return;lastFoam.copy(h.point);
@@ -769,7 +769,7 @@ function bathTick(dt,t){if(!bathing)return;trackStuck();
   for(let k=0;k<n;k++){const m=new THREE.Mesh(dropGeo,dropMat);const a=Math.random()*6.28,r=Math.random()*.35;m.position.set(hp.x+Math.cos(a)*r*.6,hp.y-.25,hp.z+Math.sin(a)*r*.4);m.scale.set(.022,.11,.022);particle(m,new V3((Math.random()-.5)*.4,-5.5,2.7+Math.random()*.7),.36,-8)}
   let rinsed=false;for(let k=foams.length-1;k>=0;k--){const f=foams[k];f.userData.life-=dt*(.55+Math.random()*.5);if(f.userData.life<=0){f.parent&&f.parent.remove(f);foams.splice(k,1);rinsed=true}}
   if(showerOn)for(const k in dollops){const d=dollops[k];if(d.userData.amt>=1)continue;d.userData.amt-=dt*.5;d.scale.setScalar(Math.max(.01,d.userData.amt));if(d.userData.amt<=0){d.parent&&d.parent.remove(d);delete dollops[k]}}
-  if(rinsed&&!foams.length&&soap>=8){soap=0;S.clean=100;dirtMat.opacity=0;render();SND.tada();burst(new V3(-1.3,3.4,.6),28);setTimeout(()=>{if(bathing){setShower(false);B3.needDry=true;say('Şimdi havluyla kurula!',2400)}},600)}
+  if(rinsed&&!foams.length&&soap>=8){soap=0;clearDollops();S.clean=100;dirtMat.opacity=0;render();SND.tada();burst(new V3(-1.3,3.4,.6),28);setTimeout(()=>{if(bathing){setShower(false);B3.needDry=true;say('Şimdi havluyla kurula!',2400)}},600)}
   if(Math.random()<dt*.15)SND.giggle()}
  for(const f of foams){const u=f.userData;u.g=Math.min(1,u.g+dt*5);f.scale.setScalar(Math.max(.01,u.g*Math.min(1,u.life*1.4)));f.rotation.z=Math.sin(t*3+f.id)*.05;for(const m of f.children){const u=m.userData;if(u.r)m.scale.setScalar(u.r*(1+Math.sin(t*4+u.ph)*.06))}}}
 
@@ -863,14 +863,21 @@ $('bPlay').onclick=async()=>{ac();const pm=$('playMenu');if(pm.classList.contain
 $('bGun').onclick=()=>{ac();selTool(gunOn?'soap':'gun')};
 $('tTap').onclick=()=>{ac();setTap(!tapOn)};$('tHandSoap').onclick=()=>{ac();soapHands()};$('tTowel').onclick=()=>{ac();dryHands()};$('tBathTowel').onclick=()=>{ac();dryBath()};
 for(const[id,t]of[['tShampoo','shampoo'],['tSoap','soap']]){const btn=$(id);
- btn.addEventListener('pointerdown',e=>{ac();e.preventDefault();selTool(t,true);const r=btn.getBoundingClientRect(),gh=btn.cloneNode(true);gh.id='';gh.className='ghost';Object.assign(gh.style,{position:'fixed',left:r.left+'px',top:r.top+'px',width:r.width+'px',height:r.height+'px',zIndex:30,pointerEvents:'none',margin:0,transition:'none',transform:'scale(1.15)'});document.body.appendChild(gh);btn.style.visibility='hidden';
-  const ox=e.clientX-r.left,oy=e.clientY-r.top;let moved=false;
-  const mv=ev=>{if(Math.hypot(ev.clientX-e.clientX,ev.clientY-e.clientY)>10)moved=true;gh.style.left=(ev.clientX-ox)+'px';gh.style.top=(ev.clientY-oy-30)+'px'};
+ btn.addEventListener('pointerdown',e=>{ac();e.preventDefault();selTool(t,true);const r=btn.getBoundingClientRect(),SZ=Math.round(Math.min(64,r.width*.8)),gh=document.createElement('div');gh.className='toolGhost';gh.innerHTML=btn.querySelector('svg').outerHTML;
+  const base=t==='shampoo'?165:-12;Object.assign(gh.style,{position:'fixed',left:(r.left+r.width/2-SZ/2)+'px',top:(r.top+r.height/2-SZ/2)+'px',width:SZ+'px',height:SZ+'px',zIndex:30,pointerEvents:'none',transform:'rotate(0deg)',transition:'transform .15s',filter:'drop-shadow(0 4px 3px #0005)'});document.body.appendChild(gh);btn.style.opacity='.35';
+  let moved=false,used=0,lx=e.clientX,wig=0;
+  const place=(x,y)=>{gh.style.left=(x-SZ/2)+'px';gh.style.top=(y-SZ*1.05)+'px'};
+  const tip=(x,y)=>({clientX:x,clientY:y-(t==='shampoo'?SZ*.15:SZ*.3)});
+  const mv=ev=>{if(Math.hypot(ev.clientX-e.clientX,ev.clientY-e.clientY)>10)moved=true;place(ev.clientX,ev.clientY);if(!moved||!bathing)return;
+   wig+=(ev.clientX-lx)*.6;lx=ev.clientX;const hb=hit(tip(ev.clientX,ev.clientY),[bear]);const ok=hb&&foamOK(hb);
+   gh.style.transform='rotate('+(ok?base+(t==='soap'?Math.sin(wig*.1)*18:Math.sin(wig*.05)*8):(t==='shampoo'?35:0))+'deg)';
+   if(!ok)return;if(!dollops[t])placeDollop(hb,true);
+   if(t==='shampoo'&&Math.random()<.6){const m=new THREE.Mesh(FOAMG2,DOLM.shampoo);m.scale.setScalar(.035);m.position.copy(hb.point).add(new V3(0,.28,.08));particle(m,new V3((Math.random()-.5)*.3,-2.2,-.3),.18,-6)}
+   addFoam(hb,t==='shampoo');used++};
   const up=ev=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',up);removeEventListener('pointercancel',up);
-   let ok=false;if(moved&&bathing){const hb=hit({clientX:ev.clientX,clientY:ev.clientY-30},[bear])||hit(ev,[bear]);if(hb&&foamOK(hb)){if(dollops[t]){dollops[t].parent&&dollops[t].parent.remove(dollops[t]);delete dollops[t]}placeDollop(hb);ok=true}}
-   if(!moved)say(t==='shampoo'?'Şampuanı tut, başına götür!':'Sabunu tut, gövdesine götür!',2200);else if(!ok&&bathing)say(t==='shampoo'?'Başının üstüne bırak!':'Gövdesinin üstüne bırak!',1800);
-   gh.style.transition='left .35s ease-in,top .35s ease-in,transform .35s';gh.style.left=r.left+'px';gh.style.top=r.top+'px';gh.style.transform='scale(1)';setTimeout(()=>{gh.remove();btn.style.visibility=''},370)};
-  addEventListener('pointermove',mv);addEventListener('pointerup',up);addEventListener('pointercancel',up)})}
+   if(!moved)say(t==='shampoo'?'Şampuanı tut, başında gezdir!':'Sabunu tut, gövdesinde gezdir!',2200);else if(!used&&bathing)say(t==='shampoo'?'Başının üstünde gezdir!':'Gövdesinin üstünde gezdir!',1800);
+   gh.style.transition='left .35s ease-in,top .35s ease-in,transform .35s,opacity .35s';gh.style.left=(r.left+r.width/2-SZ/2)+'px';gh.style.top=(r.top+r.height/2-SZ/2)+'px';gh.style.transform='rotate(0deg)';gh.style.opacity='0';setTimeout(()=>{gh.remove();btn.style.opacity=''},370)};
+  place(e.clientX,e.clientY);addEventListener('pointermove',mv);addEventListener('pointerup',up);addEventListener('pointercancel',up)})}
 $('showerBtn').onclick=()=>{ac();if(bathing)setShower(!showerOn)};
 $('tUndress').onclick=async()=>{ac();if(busy)return;for(const k in S.wear)S.wear[k]='';dress();save();SND.pop();noise(.3,1200,600,.15,0,1);undressUI(false);busy=true;try{await play('spin',1200)}catch(e){}busy=false;say('Hadi duşa!',1500);bath()};
 setInterval(()=>{if(B3.waitUndress&&(room!=='bath'||!dressedUp()||bathing))undressUI(false)},300);
@@ -889,7 +896,7 @@ document.addEventListener('pointerdown',()=>{lastTouch=now();hideHand()},true);
 canvas.addEventListener('pointerdown',e=>{ac();if(quiltWait&&sleeping&&!B3.pulling){drag={quilt:true,y:e.clientY,k0:quiltK};try{canvas.setPointerCapture(e.pointerId)}catch(err){}return}if(headDry){const tc=$('towelCur');tc.classList.remove('wig');tc.style.left=(e.clientX-40)+'px';tc.style.top=(e.clientY-40)+'px';const hb=hit(e,[bear]);if(hb)rubDry(hb);drag={dry:true};try{canvas.setPointerCapture(e.pointerId)}catch(err){}return}if(washing&&B3.props&&B3.props.sink&&hit(e,[B3.props.sink])){setTap(!tapOn);return}
  if(sbubs.length){const hb=hit(e,sbubs);if(hb){popBub(hb.object);return}}
  if(gunOn&&!playing){gunDrag={t:0};shoot({clientX:e.clientX,clientY:e.clientY,follow:true});try{canvas.setPointerCapture(e.pointerId)}catch(err){}return}
- if(bathing&&!busy){if(hit(e,[showerHead])){setShower(!showerOn);return}const hb=hit(e,[bear]);if(hb){if(gunOn){}else if(!dollops[bathTool]){if(now()-hintT>2000){hintT=now();say(bathTool==='shampoo'?'Şampuanı tut, başına götür!':'Sabunu tut, gövdesine götür!',2000)}}else if(foamOK(hb))addFoam(hb,bathTool==='shampoo');drag={foam:true};try{canvas.setPointerCapture(e.pointerId)}catch(err){}return}}
+ if(bathing&&!busy){if(hit(e,[showerHead])){setShower(!showerOn);return}const hb=hit(e,[bear]);if(hb){if(gunOn){}else if(!dollops[bathTool]){if(now()-hintT>2000){hintT=now();say(bathTool==='shampoo'?'Şampuanı tut, başında gezdir!':'Sabunu tut, gövdesinde gezdir!',2000)}}else if(foamOK(hb))addFoam(hb,bathTool==='shampoo');drag={foam:true};try{canvas.setPointerCapture(e.pointerId)}catch(err){}return}}
  if(hideGame){const h=hit(e,hideBoxes);if(h){let o=h.object;while(o&&!(o.userData&&o.userData.hideBox))o=o.parent;if(o)openBox(o)}return}
  if(playing){const h=hit(e,balloons);if(h){let o=h.object;while(o&&!(o.userData&&o.userData.isBalloon))o=o.parent;if(o)popBalloon(o)}return}
  drag={x:e.clientX,start:spinTarget,moved:false};try{canvas.setPointerCapture(e.pointerId)}catch(err){}});
