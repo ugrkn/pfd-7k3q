@@ -482,7 +482,7 @@ function placeBear(){const s=SPOTS[spot];bearRoot.position.set(s.pos[0],s.pos[1]
 function showRoom(n){room=n;for(const k in rooms)rooms[k].visible=k===n;scene.background.copy(rooms[n].userData.bg)}
 async function go(to){if(to===spot&&room===SPOTS[to].room)return;const f=$('fade');
  const instant=!room;if(!instant){f.style.opacity=1;await wait(290)}
- if(to!=='bedSit'&&to!=='bed')bedReady=false;if(to!=='bathStand'&&CLOTHES.robe&&CLOTHES.robe.parts&&CLOTHES.robe.parts.some(m=>m.visible)){if(headDry)stopDry();dress()}if(to!=='bathStand'&&B3.hood)B3.hood.visible=false;if(to!=='tub')endBath();if(to!=='sink')endWash();spot=to;showRoom(SPOTS[to].room);placeBear();camFor();camPos.copy(wantPos);camLook.copy(wantLook);anim=null;
+ if(to!=='bedSit'&&to!=='bed')bedReady=false;if(to!=='bathStand'&&CLOTHES.robe&&CLOTHES.robe.parts&&CLOTHES.robe.parts.some(m=>m.visible)){if(headDry)stopDry();dress()}if(to!=='bathStand'&&B3.hood)B3.hood.visible=false;if(to!=='tub')endBath();if(to!=='sink')endWash();spot=to;showRoom(SPOTS[to].room);if(!instant&&S.last!==SPOTS[to].room){S.last=SPOTS[to].room;save()}placeBear();camFor();camPos.copy(wantPos);camLook.copy(wantLook);anim=null;
  if(!instant){await wait(60);f.style.opacity=0}}
 showRoom('home');placeBear();camFor();camPos.copy(wantPos);camLook.copy(wantLook);room='home';
 
@@ -955,8 +955,8 @@ let photoTex=null,photoFrame=null;
  photoFrame=add(new THREE.PlaneGeometry(1.1,.92),new THREE.MeshBasicMaterial({map:ph}),[0,0,.05],fr,null,false)}
 function setWallPhoto(url){if(!url)return;const im=new Image();im.onload=()=>{const t=new THREE.Texture(im);t.needsUpdate=true;t.encoding=photoFrame.material.map.encoding;photoFrame.material.map=t;photoFrame.material.needsUpdate=true};im.src=url}
 function photoThumbs(){$('photoThumbs').innerHTML=S.photos.map((u,i)=>`<img src="${u}" data-i="${i}" alt="">`).join('')}
-setWallPhoto(S.photos[0]);
-$('photoThumbs').addEventListener('pointerdown',e=>{const im=e.target.closest('img');if(!im)return;ac();const u=S.photos[+im.dataset.i];showBig(u);setWallPhoto(u)});
+setWallPhoto(S.photos.includes(S.wallPhoto)?S.wallPhoto:S.photos[0]);
+$('photoThumbs').addEventListener('pointerdown',e=>{const im=e.target.closest('img');if(!im)return;ac();const u=S.photos[+im.dataset.i];showBig(u);setWallPhoto(u);S.wallPhoto=u;save()});
 function showBig(u,ms=1600){const b=$('photoBig');b.querySelector('img').src=u;b.classList.add('show');clearTimeout(showBig.t);showBig.t=setTimeout(()=>b.classList.remove('show'),ms)}
 let photoBusy=false;
 $('photoShot').addEventListener('pointerdown',async e=>{ac();if(photoBusy||!photoOn)return;photoBusy=true;$('photoShot').classList.add('busy');const pc=$('photoCount');pc.style.display='block';
@@ -970,7 +970,7 @@ $('photoShot').addEventListener('pointerdown',async e=>{ac();if(photoBusy||!phot
  const out=document.createElement('canvas');out.width=out.height=320;out.getContext('2d').drawImage(src,cx-side/2,cy-side/2,side,side,0,0,320,320);
  const url=out.toDataURL('image/jpeg',.82);
  const fl=$('photoFlash');fl.style.transition='none';fl.style.opacity=1;noise(.12,3000,1200,.2,0,1);setTimeout(()=>{fl.style.transition='opacity .5s';fl.style.opacity=0},60);
- S.photos.unshift(url);S.photos=S.photos.slice(0,4);save();photoThumbs();setWallPhoto(url);showBig(url,2000);
+ S.photos.unshift(url);S.photos=S.photos.slice(0,4);S.wallPhoto=url;save();photoThumbs();setWallPhoto(url);showBig(url,2000);
  setTimeout(()=>{SND.giggle();say('Çok güzel çıktım! Duvara astım!',2200)},900);
  await wait(1200);photoBusy=false;$('photoShot').classList.remove('busy')});
 async function photoGame(){if(busy||playing)return;if(sleeping)await wake();tray(false);closet(false);await go('home');playing=true;photoOn=true;photoThumbs();photoP.classList.add('open');say('Fotoğrafımı çek!',2200)}
@@ -1029,10 +1029,10 @@ async function gardenAct(p,tool){const s=p.st;
  if(tool==='seed'&&s.s){say(s.g>=1?'Çiçek açtı! Sepetle topla!':'Burada tohum var, sula!',1600);return}
  if(tool==='water'){if(!s.s){say('Önce tohum ek!',1500);return}if(s.g>=1){say('Çiçek açtı! Sepetle topla!',1600);return}}
  gBusy=true;try{
-  await gWalk(p.g.position.x);if(!gardenOn)return;
-  gHeld=gProp(tool);SND.pop();
+  await gWalk(p.g.position.x-.3);if(!gardenOn)return;
+  gHeld=gProp(tool);gHeld.userData.pot=p;SND.pop();
   if(tool==='seed'){const r=play('pour',1700);await wait(450);gHeld.userData.tilt=-2.2;
-   for(let i=0;i<10;i++){const m=new THREE.Mesh(DROPG,M('#8a5a2b'));m.scale.setScalar(.8);m.position.copy(gHeld.position);particle(m,new V3((Math.random()-.5)*.4,-.3,(Math.random()-.5)*.3),.7,-6);await wait(40)}
+   for(let i=0;i<10;i++){const m=new THREE.Mesh(DROPG,M('#8a5a2b'));m.scale.setScalar(.8);m.position.copy(gHeld.position);particle(m,new V3((Math.random()-.5)*.12,-.3,(Math.random()-.5)*.12),.7,-6);await wait(40)}
    await wait(350);s.s=true;s.g=0;s.c=Math.random()*FLC.length|0;potLook(p);SND.pop();save();
    say(pots.every(q=>q.st.s)?'Şimdi sula!':'Tohum ektim!',1600);if(pots.every(q=>q.st.s))setTimeout(()=>gardenOn&&selG('water'),700);try{await r}catch(e){}}
   else{const r=play('pour',3600);await wait(450);gHeld.userData.tilt=-.75;gPour=p;const g0=s.g,t0=now();
@@ -1048,7 +1048,8 @@ async function pickFlower(p){const s=p.st;s.s=false;s.g=0;save();const h=p.head.
  const to=B3.bones.Head.getWorldPosition(new V3()).add(new V3(0,-.15,.35)),t0=now();while(now()-t0<600){const k=(now()-t0)/600;fl.position.lerpVectors(h,to,k);fl.position.y+=Math.sin(k*Math.PI)*.5;await wait(16)}
  await wait(500);scene.remove(fl);gScore++;score++;showScore();SND.giggle();say(['Mmm, mis gibi kokuyor!','Teşekkür ederim!','Ne güzel bir çiçek!'][gScore%3],1800);play('happy',1200).catch(()=>{})}
 function gardenTick(dt){if(!gardenOn)return;camFor();if(!gHeld)return;const h=handPos();gHeld.position.copy(h).add(new V3(.12,.02,.16));gHeld.rotation.set(0,0,gHeld.userData.tilt);
- if(gPour&&gHeld.userData.tip&&Math.random()<.7){const t=gHeld.userData.tip.getWorldPosition(new V3()),m=new THREE.Mesh(DROPG,DROPM);m.position.copy(t);particle(m,new V3((Math.random()-.5)*.2,-.6,(Math.random()-.5)*.2),.6,-8);if(Math.random()<.05)noise(.15,1800,1400,.05,0,2)}}
+ {const U=gHeld.userData;gHeld.updateMatrixWorld(true);const pt=U.tip?U.tip.getWorldPosition(new V3()):gHeld.position.clone(),pp=U.pot.g.getWorldPosition(new V3()),want=new V3(pp.x-pt.x,0,pp.z-pt.z).clampLength(0,.35);U.corr=U.corr||new V3();U.corr.lerp(want,Math.min(1,dt*6));gHeld.position.add(U.corr);gHeld.updateMatrixWorld(true)}
+ if(gPour&&gHeld.userData.tip&&Math.random()<.7){const t=gHeld.userData.tip.getWorldPosition(new V3()),m=new THREE.Mesh(DROPG,DROPM);m.position.copy(t);particle(m,new V3((Math.random()-.5)*.08,-.6,(Math.random()-.5)*.08),.6,-8);if(Math.random()<.05)noise(.15,1800,1400,.05,0,2)}}
 function gardenMove(e){gPtr.x=e.clientX;gPtr.y=e.clientY}
 function gardenUp(){gPtr.down=false}
 async function gardenGame(){if(busy||playing)return;if(sleeping)await wake();tray(false);closet(false);playing=true;gardenOn=true;busy=true;await go('garden');busy=false;camFor();score=0;showScore();$('score').style.display='flex';gardenP.classList.add('open');
@@ -1056,6 +1057,8 @@ async function gardenGame(){if(busy||playing)return;if(sleeping)await wake();tra
 function endGarden(){gardenOn=false;if(gHeld){scene.remove(gHeld);gHeld=null}gPour=null;gBusy=false;playing=false;gardenP.classList.remove('open');canCur.style.display='none';gPtr.down=false;$('score').style.display='none'}
 roomGuard.push(()=>{if(gardenOn&&room!=='garden'&&!busy)endGarden();if((xyOn||memOn||photoOn||makeupOn)&&room!=='home')interrupt()});
 
+async function resumeRoom(){const r=S.last;if(!r||r==='home'||busy||playing||room!=='home')return;try{
+ if(r==='kitchen')await toKitchen();else if(r==='garden')await gardenGame();else if(r==='bath')await go('bathStand');else if(r==='bed')await go('bedStand')}catch(e){}}
 /* ---------- hide & seek: Pofuduk hides in one of three gift boxes ---------- */
 let hideGame=false,hideBoxes=[],hideAt=-1,hideBusy=false,hideFound=0;
 function makeHideBox(c,x){const g=new THREE.Group();g.position.set(x,0,1.25);const m=M(c,{roughness:.5}),w=M('#ffffff',{roughness:.5});
@@ -1317,7 +1320,7 @@ loader.load('models/pofuduk.json',g=>{
  arms[1]=anchorAt('RightHand',[-.85,2.04,-.22],1);
  // clips
  B3.mixer=new THREE.AnimationMixer(root);B3.actions={};B3.clips.forEach(c=>{const a=B3.mixer.clipAction(c);B3.actions[c.name]=a});
- B3.ready=true;dress();placeBear();setClip(wantClip());
+ B3.ready=true;dress();placeBear();setClip(wantClip());setTimeout(resumeRoom,400);
 },undefined,e=>console.error('glb',e));
 B3.sitY=-.34;B3.idle='Happy_Sway_Standing';B3.spotY={tub:.58,kitchen:.05,potty:-.04,bedSit:-.05};B3.bed={x:-1.5,y:1.95,z:-.75,ry:0};
 placeBear=function(){_place();if(SPOTS[spot].ry)bearRoot.rotation.y=SPOTS[spot].ry;if(!B3.ready)return;
@@ -1331,13 +1334,13 @@ applyPose=function(T,dt){if(!B3.ready)return _apply(T,dt);
  const clipName=wantClip(),clipAnim=anim&&CLIP[anim.name]&&clipName!==B3.idle&&clipName!=='Chair_Sit_Idle_F';
  bear.position.set(cur.x,clipAnim?0:cur.y,0);bear.rotation.set(clipAnim?0:cur.rx,cur.ry+spinCur,clipAnim?0:cur.rz);
  head.rotation.set(cur.hx,cur.hy,cur.hz);
- setClip(clipName);B3.mixer.update(B3.freezeT&&now()>B3.freezeT?0:dt);
+ setClip(clipName);if(B3.freezeT&&now()>B3.freezeT){const bl=Object.values(B3.bones);if(!B3.frozen)B3.frozen=bl.map(o=>[o.position.clone(),o.quaternion.clone()]);else bl.forEach((o,i)=>{o.position.copy(B3.frozen[i][0]);o.quaternion.copy(B3.frozen[i][1])})}else{B3.frozen=null;B3.mixer.update(dt)}
  const hp=BONE('Hips');if(!sleeping){hp.position.x=B3.hipsRest.x;hp.position.z=B3.hipsRest.z}
  {const LEGS=['LeftUpLeg','LeftLeg','LeftFoot','RightUpLeg','RightLeg','RightFoot','Spine','Spine1','Spine2','Neck','Head'];
   if(!B3.tubLegs&&!anim&&curName==='Chair_Sit_Idle_F'){B3.tubT=(B3.tubT||0)+dt;if(B3.tubT>1.2){B3.tubLegs=LEGS.map(n=>B3.bones[n].quaternion.clone());B3.tubHip=hp.position.y;B3.tubHipQ=hp.quaternion.clone()}}
   if(spot==='potty'&&!B3.noPk){const k=B3.pk||{a:-1.1,b:-.6,c:.12};addRot('LeftUpLeg',k.a,0,k.c);addRot('RightUpLeg',k.a,0,-k.c);addRot('LeftLeg',k.b,0,0);addRot('RightLeg',k.b,0,0)}if(spot==='tub'&&B3.tubLegs){LEGS.forEach((n,i)=>B3.bones[n].quaternion.copy(B3.tubLegs[i]));hp.position.y=B3.tubHip;if(B3.tubHipQ)hp.quaternion.copy(B3.tubHipQ);if(!anim&&!headDry){B3.root.updateMatrixWorld(true);const bp=bear.getWorldPosition(new V3());for(const sd of['Right','Left']){const sh=B3.bones[sd+'Arm'].getWorldPosition(new V3());const sx=Math.sign(sh.x-bp.x)||1;ik(new V3(bp.x+sx*.62,1.5,bp.z+.12),1,sd)}B3.root.updateMatrixWorld(true)}}}
  B3.root.updateMatrixWorld(true);
- if(!clipAnim&&!sleeping&&!bathing)addRot('Head',cur.hx*.8,cur.hy*.8,cur.hz*.8);{const hs=now()-(B3.headShakeT||-9e9);if(hs<1100){const k=1-hs/1100;addRot('Head',Math.sin(now()/90)*.08*k,Math.sin(now()/55)*.38*k,Math.sin(now()/70)*.14*k)}}
+ if(!clipAnim&&!sleeping&&!bathing&&!makeupOn)addRot('Head',cur.hx*.8,cur.hy*.8,cur.hz*.8);{const hs=now()-(B3.headShakeT||-9e9);if(hs<1100){const k=1-hs/1100;addRot('Head',Math.sin(now()/90)*.08*k,Math.sin(now()/55)*.38*k,Math.sin(now()/70)*.14*k)}}
  // eating with the paw
  if(anim&&(anim.name==='reach'||anim.name==='lift'||anim.name==='bite')){const p=Math.min(1,(now()-anim.t0)/anim.dur);
   let w=anim.name==='reach'?sstep(0,1,p):anim.name==='bite'?1-sstep(.9,1,p):1;const tg=B3.mouthFront(B3.held?B3.held.r:.2);tg.y-=.1+(B3.held?B3.held.r*.5:.1);
