@@ -709,11 +709,11 @@ function addFoam(h,big){if(nearEye(h.point))return;if(h.point.distanceTo(lastFoa
  if(soap%12===0)SND.giggle()}
 let drying=false,dried=false,washing=false,tapOn=false,handSoap=0,washRinsed=false,washT=0;const handFoams=[];
 const SINKPT=new V3(2.2,1.4,-2.7),SPOUT=new V3(2.2,1.47,-3.08);
-const MOUTH=new V3(2.2,1.41,-2.92);
+const MOUTH=new V3(2.2,/[?&]yeni/.test(location.search)?1.43:1.41,-2.92);
 function waterArc(){if(B3.arc)return B3.arc;
  const t=canvasTex((x,s2)=>{const g=x.createLinearGradient(0,0,s2,0);g.addColorStop(0,'#9fdcff');g.addColorStop(.5,'#ffffff');g.addColorStop(1,'#9fdcff');x.fillStyle=g;x.fillRect(0,0,s2,s2);x.fillStyle='#ffffff99';for(let i=0;i<10;i++)x.fillRect(0,(i*37)%s2,s2,4)},[1,3],64);
  const m=new THREE.Mesh(new THREE.CylinderGeometry(.045,.06,1,16,1,true),new THREE.MeshStandardMaterial({map:t,color:'#8fdcff',transparent:true,opacity:.92,roughness:.05,emissive:'#3fb8ff',emissiveIntensity:.6,depthWrite:false}));
- m.visible=false;m.castShadow=false;rooms.bath.add(m);B3.arc=m;const bottom=1.03;
+ m.visible=false;m.castShadow=false;rooms.bath.add(m);B3.arc=m;const bottom=NEWBATH?1.16:1.03;
  setInterval(()=>{if(!m.visible)return;t.offset.y+=.15;let low=bottom;if(B3.ready){const hm=B3.bones.RightHand.getWorldPosition(new V3()).add(B3.bones.LeftHand.getWorldPosition(new V3())).multiplyScalar(.5);}
   const h=MOUTH.y-low;m.scale.set(1,h,1);m.position.set(MOUTH.x,low+h/2,MOUTH.z);B3.handMid=new V3(MOUTH.x,low,MOUTH.z)},50);return m}
 function startWash(){washing=true;drying=false;dried=false;towelHeld=false;waterArc();tapOn=false;handSoap=0;washRinsed=false;$('sinkTools').style.display='flex';say('Musluğu aç, ellerini yıkasın!',2800)}
@@ -1154,7 +1154,7 @@ clothPreview=function(id){if(!B3.ready)return _prev(id);const g=new THREE.Group(
  if(id==='tutu'||id==='dress'){const s=skirt(id);s.parent.remove(s);s.position.y+=0;g.add(s)}return g};
 }
 /* ---- Meshy props (furniture + food) ---- */
-const PROP={};B3.PROP=PROP;
+const PROP={};B3.PROP=PROP;const NEWBATH=/[?&]yeni/.test(location.search);B3.NEWBATH=NEWBATH;
 function fitProp(src,o){const m=src.clone(true);m.updateMatrixWorld(true);const s=new THREE.Box3().setFromObject(m).getSize(new V3());
  const k=o.h?o.h/s.y:o.w?o.w/s.x:o.d?o.d/s.z:o.max/Math.max(s.x,s.y,s.z);m.scale.multiplyScalar(k);m.updateMatrixWorld(true);
  const b=new THREE.Box3().setFromObject(m),c=b.getCenter(new V3());m.position.x-=c.x;m.position.z-=c.z;m.position.y-=o.mid?c.y:b.min.y;
@@ -1163,13 +1163,67 @@ function hideMesh(o){o.traverse(x=>{if(x.isMesh){x.visible=false;x.raycast=()=>{
 function near(p,x,z,r=.05){return Math.abs(p.x-x)<r&&Math.abs(p.z-z)<r}
 function placeProp(name,parent,pos,o,ry){if(!PROP[name])return null;const g=fitProp(PROP[name],o);g.position.set(pos[0],pos[1],pos[2]);if(ry)g.rotation.y=ry;parent.add(g);g.userData.prop=name;return g}
 B3.props={};
+/* ---------- new bathroom (Tiny Treats Bubbly Bathroom, CC0, Isa Lousberg) ---------- */
+function bub(n){const o=PROP.bubbly&&PROP.bubbly.getObjectByName(n);return o?o.clone(true):new THREE.Group()}
+function bput(n,parent,pos,ry,s){const o=bub(n);o.position.set(pos[0],pos[1],pos[2]);o.rotation.y=ry||0;o.scale.setScalar(s||1);parent.add(o);o.userData.prop='b_'+n;return o}
+// merge static meshes (same material) into one mesh per material to keep draw calls low on phones
+function bakeGroup(g){g.updateMatrixWorld(true);const inv=new THREE.Matrix4().copy(g.matrixWorld).invert(),by=new Map();
+ g.traverse(o=>{if(!o.isMesh||!o.visible)return;const k=o.material;if(!by.has(k))by.set(k,[]);by.get(k).push(o)});
+ const out=new THREE.Group();out.position.copy(g.position);out.rotation.copy(g.rotation);out.scale.copy(g.scale);
+ by.forEach((list,mat)=>{let pos=[],nor=[],uv=[],idx=[],base=0;const m4=new THREE.Matrix4(),n3=new THREE.Matrix3();
+  list.forEach(o=>{const ge=o.geometry.index?o.geometry:o.geometry;m4.multiplyMatrices(inv,o.matrixWorld);n3.getNormalMatrix(m4);
+   const P=ge.attributes.position,N=ge.attributes.normal,U=ge.attributes.uv,v=new V3();
+   for(let i=0;i<P.count;i++){v.fromBufferAttribute(P,i).applyMatrix4(m4);pos.push(v.x,v.y,v.z);if(N){v.fromBufferAttribute(N,i).applyMatrix3(n3).normalize();nor.push(v.x,v.y,v.z)}if(U)uv.push(U.getX(i),U.getY(i))}
+   if(ge.index)for(let i=0;i<ge.index.count;i++)idx.push(ge.index.getX(i)+base);else for(let i=0;i<P.count;i++)idx.push(i+base);base+=P.count});
+  const bg=new THREE.BufferGeometry();bg.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));if(nor.length)bg.setAttribute('normal',new THREE.Float32BufferAttribute(nor,3));if(uv.length)bg.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));bg.setIndex(idx);
+  const me=new THREE.Mesh(bg,mat);me.receiveShadow=true;me.castShadow=false;out.add(me)});
+ g.parent&&g.parent.add(out);g.parent&&g.parent.remove(g);return out}
+B3.buildBubbly=function(BA,P){const WS=1.25,PAINT='#ffd043';
+ if(B3.bub)B3.bub.forEach(o=>o.parent&&o.parent.remove(o));const keep=B3.bub=[];
+ // floor tiles
+ const fl=new THREE.Group();BA.add(fl);for(let x=-6.25;x<11;x+=2.5)for(let z=-2.75;z<13;z+=2.5)bput('floor_tiled',fl,[x,0,z],0,WS);keep.push(bakeGroup(fl));
+ // back wall with one window, left wall
+ const wl=new THREE.Group();BA.add(wl);
+ for(let x=-6.25;x<5;x+=2.5){const win=Math.abs(x+3.75)<.1;bput(win?'wall_modular_tiled_window_large_A':'wall_modular_tiled_straight_A',wl,[x,0,-4],0,WS);if(win)bput('window_large_modular',wl,[x,0,-4+.125*WS],0,WS)}
+ for(let z=-2.75;z<13;z+=2.5)bput('wall_modular_tiled_straight_A',wl,[-7,0,z],Math.PI/2,WS);
+ keep.push(bakeGroup(wl));
+ const sky=add(new THREE.PlaneGeometry(2.4,3.6),new THREE.MeshBasicMaterial({color:'#bfeaff'}),[-3.75,2.6,-4.03],BA,null,false);keep.push(sky);
+ // tub (taps at the left end), sink cabinet + mirror, decorations
+ const tb=bput('bath',BA,[-1.3,0,0],Math.PI/2,1.1);tb.traverse(o=>{if(o.name==='bath_water')o.visible=false});P.tub=tb;keep.push(tb);
+ const S=.9,SZ=.594;P.sink=bput('cabinet_bathroom',BA,[2.2,0,-2.56-.89*SZ],0,S);P.sink.scale.z=SZ;keep.push(P.sink);
+ {const back=-2.56-1.54*SZ,f=new THREE.Group();BA.add(f);keep.push(f);box(1.8,1.08,-3.69-back+.02,'#ffffff',[2.2,.54,(back-3.69)/2],f);box(1.84,.06,-3.69-back+.04,'#7fd0e8',[2.2,1.08,(back-3.69)/2],f)}
+ keep.push(bput('mirror',BA,[2.2,2.75,-3.69],0,1.05));
+ [['mat',[-1.3,0,1.85],0,.95],['slippers',[-3.6,0,1.9],.4,1.1],['plant',[-6.1,0,-3.1],0,1.6],['plant',[-4.6,0,-3.1],.8,1.2],['towel_stacked',[-6,0,-1.6],.3,1.3],
+  ['toothbrush_cup_decorated',[2.95,1.08,-3.3],.3,.75],['container_bathroom_A_pink',[1.45,1.08,-3.35],0,.8],
+  ['bin',[3.6,0,.2],0,1.1],['towel_pink',[-3.6,0,-3.4],0,1.2],['candle',[-3.75,1.5*WS*.9,-3.55],0,1]].forEach(([n,pp,r,s])=>keep.push(bput(n,BA,pp,r,s)));
+ const dk=bput('ducky',duck,[0,-.12,0],-1.2,1.15);keep.push(dk);
+ SPOTS.sink.pos[2]=-2.16;if(B3.stool)B3.stool.position.z=-2.16;if(B3.washLean==null)B3.washLean=.36;if(!B3.sinkCam)B3.sinkCam=[.66,.36,.24];
+ keep.forEach(k=>k.traverse(o=>{if(o.isMesh){o.receiveShadow=true;if(!o.parent||o.parent.type!=='Group'||true)o.castShadow=!/floor|wall/.test(k.userData.prop||'')}}));
+};
+B3.bubblyFix=function(){const BA=rooms.bath;
+ // room shell: paint the walls like the tile set, hide the old floor + skirting
+ BA.children.forEach(c=>{const gp=c.isMesh&&c.geometry.type==='PlaneGeometry'&&c.geometry.parameters;if(gp&&(gp.height===16||gp.height===40)){if(gp.height===40)c.visible=false;else{c.material.map=null;c.material.color.set('#ffd043');c.material.needsUpdate=true;c.position.z-=c.rotation.y?0:.05;if(c.rotation.y)c.position.x-=.05}}});
+ BA.children.forEach(c=>{if(c.userData.prop)return;const p=c.position;
+  if(c.isMesh&&c.geometry.type==='BoxGeometry'&&p.z<-3.9&&p.y<.3)c.visible=false; // skirting
+  if(c.isGroup&&near(p,-1.3,0)){c.children.forEach(t=>{const gt=t.geometry&&t.geometry.type;if(gt==='LatheGeometry'||(gt==='SphereGeometry'&&t.position.y<.2))hideMesh(t);
+   else if(gt==='SphereGeometry'){const a=Math.atan2(t.userData.oz??(t.userData.oz=t.position.z/(t.userData.fit?.55:1)),t.userData.ox??(t.userData.ox=t.position.x/(t.userData.fit?.82:1)));t.position.set(Math.cos(a)*1.32,1.2,Math.sin(a)*.86)}
+   else if(t===tubWater){t.position.y=1.12;t.scale.set(1.3,.86,1)}})}
+  if(near(p,2.2,-3.92,.1)||near(p,2.2,-3.9,.1))hideMesh(c); // old round mirror
+  if(near(p,3.4,-3.8,.1)||near(p,3.4,-3.75,.1)||near(p,.4,-3.82,.1))hideMesh(c); // towel rack, toilet roll
+  const deco=c.isMesh&&/Ring|Circle|Shape/.test(c.geometry.type)&&p.z<-3.85;if(deco&&p.y>2.5&&!c.userData.fwd){c.userData.fwd=1;p.z+=.26}
+  else if(c.isMesh&&p.z<-3.65&&p.y>1&&Math.abs(p.x+1.3)>.05&&c.geometry.type!=='PlaneGeometry'&&!c.userData.fwd)hideMesh(c); // low bubbles, bottle shelf, old tap
+  if(c.isMesh&&near(p,-2.6,-3.4,.1))hideMesh(c);
+  if(c.isMesh&&Math.abs(p.x+1.3)<.05&&p.z<-3.75)p.z=-3.6; // shower pipe in front of the thicker tile wall
+ });
+ duck.children.forEach(c=>{if(!c.userData.prop||c.userData.prop==='duck')hideMesh(c)});duck.position.set(.7,1.12,.45);
+};
 B3.layout=function(){const P=B3.props;for(const k in P)P[k]&&P[k].parent&&P[k].parent.remove(P[k]);
  const K=rooms.kitchen,BA=rooms.bath,BE=rooms.bed;
  // kitchen: table in front, chair behind the bear, fridge left
  P.table=placeProp('table',K,[0,0,1.75],{h:1.22});P.chair=placeProp('chair',K,[0,0,-.12],{h:B3.chairH||2.05});P.fridge=placeProp('fridge',K,[-3.75,0,-2.75],{h:3.9});
  // bath
- P.tub=placeProp('tub',BA,[-1.3,0,0],{h:1.5});P.potty=placeProp('potty',BA,[1.8,0,.3],{w:1.55});P.sink=placeProp('sink',BA,[2.2,0,-2.95],{h:1.65});if(P.sink)P.sink.scale.z=.6;if(!B3.stool){B3.stool=new THREE.Group();B3.stool.position.set(2.12,0,-2.22);BA.add(B3.stool);box(1.05,.08,.8,'#7cd3ff',[0,.22,0],B3.stool);[-1,1].forEach(sx=>box(.08,.2,.7,'#2a9bd8',[sx*.45,.1,0],B3.stool));box(.6,.02,.4,'#ffd23f',[0,.265,0],B3.stool)}
- P.duck=placeProp('duck',duck,[0,-.2,0],{max:.55},-.5);if(P.duck)duck.position.set(.55,1.22,.2);
+ const nb=NEWBATH&&PROP.bubbly;if(!nb){P.tub=placeProp('tub',BA,[-1.3,0,0],{h:1.5});P.sink=placeProp('sink',BA,[2.2,0,-2.95],{h:1.65});if(P.sink)P.sink.scale.z=.6}P.potty=placeProp('potty',BA,[1.8,0,.3],{w:1.55});if(!B3.stool){B3.stool=new THREE.Group();B3.stool.position.set(2.12,0,-2.22);BA.add(B3.stool);box(1.05,.08,.8,'#7cd3ff',[0,.22,0],B3.stool);[-1,1].forEach(sx=>box(.08,.2,.7,'#2a9bd8',[sx*.45,.1,0],B3.stool));box(.6,.02,.4,'#ffd23f',[0,.265,0],B3.stool)}
+ if(nb)B3.buildBubbly(BA,P);else{P.duck=placeProp('duck',duck,[0,-.2,0],{max:.55},-.5);if(P.duck)duck.position.set(.55,1.22,.2)}
  // bedroom
  P.toybox=placeProp('toybox',rooms.home,[-3.3,0,-2.8],{w:1.7},.45);P.bed=placeProp('bed',BE,[-1.5,0,-1.25],{w:3.1});P.lamp=placeProp('lamp',BE,[.6,0,-3.1],{h:1.6});lamp.position.set(.6,1.8,-2.4);P.wardrobe=placeProp('wardrobe',BE,[2.8,0,-3.05],{w:2.7});
 };
@@ -1188,11 +1242,12 @@ B3.hideOld=function(){const K=rooms.kitchen,BA=rooms.bath,BE=rooms.bed;
   if(c.isGroup&&near(p,-1.5,-1.2)&&PROP.bed)c.children.forEach(t=>{if(t!==blanket)hideMesh(t)});
   if(c.isGroup&&near(p,2.4,-3.1)&&PROP.wardrobe)hideMesh(c);
   if(!c.isGroup&&PROP.lamp&&near(p,1.6,-3.2))hideMesh(c)});
+ if(NEWBATH&&PROP.bubbly)B3.bubblyFix();
 };
 const FOODNAME=['apple','carrot','cookie','milk','banana','honey','pizza','cupcake','watermelon','strawberry','icecream','cheese','donut','grapes','broccoli',null,'sandwich'];
 const PROCFOOD=FOODS.slice();
 FOODNAME.forEach((n,i)=>{if(n)FOODS[i]=()=>PROP[n]?fitProp(PROP[n],{max:.6,mid:true}):PROCFOOD[i]()});
-function loadProps(){const names=['table','chair','fridge','tub','potty','sink','duck','bed','lamp','wardrobe','toybox',...FOODNAME.filter(Boolean)];let left=names.length;
+function loadProps(){const names=[...(NEWBATH?['bubbly']:[]),'table','chair','fridge','tub','potty','sink','duck','bed','lamp','wardrobe','toybox',...FOODNAME.filter(Boolean)];let left=names.length;
  const done=()=>{if(--left)return;B3.layout();B3.hideOld();$('tray').innerHTML=FOODS.map((f,i)=>`<button data-f="${i}" aria-label="Yiyecek">${icon(f(),.25,-.3)}</button>`).join('');if(B3.ready)placeBear()};
  const PL=new THREE.GLTFLoader();names.forEach(n=>PL.load('models/'+n+'.json',g=>{g.scene.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;const m=o.material;if(m.map)m.map.encoding=THREE.LinearEncoding;m.metalness=0;m.roughness=Math.max(m.roughness,.6);m.needsUpdate=true}});PROP[n]=g.scene;done()},undefined,e=>{console.warn('prop',n,e);done()}))}
 loadProps();
