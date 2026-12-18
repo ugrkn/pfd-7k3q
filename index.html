@@ -1012,15 +1012,18 @@ const canCur=mkDiv('canCur','','<svg viewBox="0 0 48 48"><path d="M10 18h22v20a4
 function selG(k){gTool=k;gardenP.querySelectorAll('button').forEach(b=>b.classList.toggle('sel',b.dataset.g===k));tone(700,1000,.1,'sine',.1)}
 gardenP.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;ac();selG(b.dataset.g);say({seed:'Saksıya dokun, Pofuduk eksin!',water:'Saksıya dokun, Pofuduk sulasın!',basket:'Açan çiçeğe dokun, topla!'}[b.dataset.g],1800)});
 function potHit(e){const objs=pots.map(p=>p.g),h=hit(e,objs);if(!h)return null;return pots.find(p=>{let o=h.object;while(o){if(o===p.g)return true;o=o.parent}return false})}
-const DROPG=new THREE.SphereGeometry(.03,8,6),DROPM=new THREE.MeshBasicMaterial({color:'#4fb8ff'});
+const DROPG=new THREE.SphereGeometry(.04,8,6),DROPM=new THREE.MeshBasicMaterial({color:'#4fb8ff'});
 var gBusy=false,gHeld=null,gPour=null;
 if(typeof CLIP!=='undefined')CLIP.walk=['Walking','Walking'];
-function gProp(kind){const g=new THREE.Group();
- if(kind==='seed'){box(.16,.2,.07,'#e8b46a',[0,0,0],g);box(.17,.05,.075,'#d49a4c',[0,.11,0],g);sph(.04,M('#3cbf5c'),[0,0,.04],[1,1.4,.4],g)}
- else{cyl(.09,.1,.17,'#2fa8ff',[0,0,0],g);cyl(.018,.026,.22,'#2fa8ff',[.13,.06,0],g,[0,0,-1.0]);add(new THREE.TorusGeometry(.06,.015,6,16),M('#1f86d6'),[-.1,.03,0],g);sph(.035,M('#1f86d6'),[.22,.13,0],[1,.6,1],g);const t=new THREE.Object3D();t.position.set(.23,.13,0);g.add(t);g.userData.tip=t}
- g.scale.setScalar(kind==='seed'?1.6:1.9);g.userData.tilt=0;scene.add(g);return g}
-function handPos(){return B3.bones.RightHand.getWorldPosition(new V3())}
-async function gWalk(x){const from=bearRoot.position.clone(),to=new V3(x,0,.08),d=from.distanceTo(to);if(d<.05)return;const dur=350+d*650;
+function gProp(kind){const g=new THREE.Group(),n=new THREE.Group();g.add(n);const hd=new THREE.Object3D(),t=new THREE.Object3D();n.add(hd);n.add(t);
+ if(kind==='seed'){box(.16,.2,.07,'#e8b46a',[0,0,0],n);box(.17,.05,.075,'#d49a4c',[0,.11,0],n);sph(.04,M('#3cbf5c'),[0,0,.04],[1,1.4,.4],n);hd.position.set(0,-.06,0);t.position.set(0,.14,0)}
+ else{cyl(.09,.1,.17,'#2fa8ff',[0,0,0],n);cyl(.018,.026,.22,'#2fa8ff',[.13,.06,0],n,[0,0,-1.0]);add(new THREE.TorusGeometry(.06,.015,6,16),M('#1f86d6'),[-.1,.03,0],n);sph(.035,M('#1f86d6'),[.22,.13,0],[1,.6,1],n);hd.position.set(-.11,.03,0);t.position.set(.23,.13,0)}
+ n.scale.setScalar(kind==='seed'?1.4:1.5);Object.assign(g.userData,{n,hd,tip:t,tilt:0,dir:1,kind});scene.add(g);return g}
+// where the handle and the tip sit relative to the prop's origin, for a given tilt
+function gOff(g,tilt){const U=g.userData;g.rotation.set(0,U.dir>0?0:Math.PI,0);U.n.rotation.z=-tilt;const o=g.position.clone();g.position.set(0,0,0);g.updateMatrixWorld(true);
+ const h=U.hd.getWorldPosition(new V3()),t=U.tip.getWorldPosition(new V3());g.position.copy(o);g.updateMatrixWorld(true);return{h,t}}
+function handPos(sd){return B3.bones[(sd||'Right')+'Hand'].getWorldPosition(new V3())}
+async function gWalk(x,z){const from=bearRoot.position.clone(),to=new V3(x,0,z==null?.08:z),d=from.distanceTo(to);if(d<.05)return;const dur=350+d*650;
  bearRoot.rotation.y=Math.atan2(to.x-from.x,to.z-from.z);const w=play('walk',dur);const t0=now();
  while(now()-t0<dur){if(!gardenOn)return;bearRoot.position.lerpVectors(from,to,(now()-t0)/dur);await wait(16)}bearRoot.position.copy(to);bearRoot.rotation.y=0;try{await w}catch(e){}}
 function gBloom(p){save();SND.tada();const c=p.head.getWorldPosition(new V3());for(let i=0;i<12;i++){const m=new THREE.Mesh(DROPG,new THREE.MeshBasicMaterial({color:['#fff36b','#ff9fd0','#ffffff'][i%3]}));m.position.copy(c);particle(m,new V3((Math.random()-.5)*2,1+Math.random()*1.5,(Math.random()-.5)*2),.8,-3)}
@@ -1029,16 +1032,21 @@ async function gardenAct(p,tool){const s=p.st;
  if(tool==='seed'&&s.s){say(s.g>=1?'Çiçek açtı! Sepetle topla!':'Burada tohum var, sula!',1600);return}
  if(tool==='water'){if(!s.s){say('Önce tohum ek!',1500);return}if(s.g>=1){say('Çiçek açtı! Sepetle topla!',1600);return}}
  gBusy=true;try{
-  await gWalk(p.g.position.x-.3);if(!gardenOn)return;
-  gHeld=gProp(tool);gHeld.userData.pot=p;SND.pop();
-  if(tool==='seed'){const r=play('pour',1700);await wait(450);gHeld.userData.tilt=-2.2;
-   for(let i=0;i<10;i++){const m=new THREE.Mesh(DROPG,M('#8a5a2b'));m.scale.setScalar(.8);m.position.copy(gHeld.position);particle(m,new V3((Math.random()-.5)*.12,-.3,(Math.random()-.5)*.12),.7,-6);await wait(40)}
-   await wait(350);s.s=true;s.g=0;s.c=Math.random()*FLC.length|0;potLook(p);SND.pop();save();
+  // pots on the right are watered from their left with the left paw, the others from their right with the right paw
+  const pp=p.g.position,dir=pp.x>.1?1:-1,sd=dir>0?'Left':'Right',TILT=tool==='seed'?2.3:.75;
+  gHeld=gProp(tool);gHeld.visible=false;const G=gHeld,U=G.userData;U.dir=dir;U.sd=sd;U.pot=p;
+  const aim=new V3(pp.x,tool==='seed'?.95:1.0,pp.z-.02);const o=gOff(G,TILT),hand=aim.clone().sub(o.t.clone().sub(o.h));
+  U.aim=aim;U.handT=hand;U.tilt=0;
+  await gWalk(hand.x-dir*.34,.22);if(!gardenOn)return;
+  G.visible=true;SND.pop();B3.pourT=hand;B3.pourSd=sd;
+  if(tool==='seed'){const r=play('pour',1900);await wait(550);U.tilt=TILT;await wait(250);
+   for(let i=0;i<12;i++){const m=new THREE.Mesh(DROPG,M('#8a5a2b'));m.scale.setScalar(.8);m.position.copy(U.tip.getWorldPosition(new V3()));particle(m,new V3((Math.random()-.5)*.06,-.4,(Math.random()-.5)*.06),.7,-6);await wait(40)}
+   await wait(250);s.s=true;s.g=0;s.c=Math.random()*FLC.length|0;potLook(p);SND.pop();save();U.tilt=0;
    say(pots.every(q=>q.st.s)?'Şimdi sula!':'Tohum ektim!',1600);if(pots.every(q=>q.st.s))setTimeout(()=>gardenOn&&selG('water'),700);try{await r}catch(e){}}
-  else{const r=play('pour',3600);await wait(450);gHeld.userData.tilt=-.75;gPour=p;const g0=s.g,t0=now();
+  else{const r=play('pour',3700);await wait(550);U.tilt=TILT;await wait(250);gPour=p;const g0=s.g,t0=now();
    while(gardenOn&&s.g<1){s.g=Math.min(1,g0+(now()-t0)/2600);potLook(p);if(g0<.6&&s.g>=.6&&!p.ding){p.ding=1;tone(500,800,.15,'sine',.1)}await wait(30)}
-   p.ding=0;gPour=null;gHeld.userData.tilt=0;if(s.g>=1)gBloom(p);try{await r}catch(e){}if(gardenOn)play('happy',1000).catch(()=>{})}
- }finally{if(gHeld){scene.remove(gHeld);gHeld=null}gPour=null;gBusy=false}}
+   p.ding=0;gPour=null;U.tilt=0;if(s.g>=1)gBloom(p);try{await r}catch(e){}if(gardenOn)play('happy',1000).catch(()=>{})}
+ }finally{if(gHeld){scene.remove(gHeld);gHeld=null}B3.pourT=null;gPour=null;gBusy=false}}
 function gardenDown(e){gPtr={x:e.clientX,y:e.clientY,down:true};if(gBusy)return;const p=potHit(e);if(!p)return;const s=p.st;
  if(gTool==='seed'||gTool==='water'){gardenAct(p,gTool);return}
  if(gTool==='basket'){if(s.s&&s.g>=1){pickFlower(p)}else say(s.s?'Daha açmadı, sula!':'Önce tohum ek!',1600)}}
@@ -1047,9 +1055,13 @@ async function pickFlower(p){const s=p.st;s.s=false;s.g=0;save();const h=p.head.
  fl.position.copy(h);fl.scale.setScalar(1.25);scene.add(fl);potLook(p);SND.pop();
  const to=B3.bones.Head.getWorldPosition(new V3()).add(new V3(0,-.15,.35)),t0=now();while(now()-t0<600){const k=(now()-t0)/600;fl.position.lerpVectors(h,to,k);fl.position.y+=Math.sin(k*Math.PI)*.5;await wait(16)}
  await wait(500);scene.remove(fl);gScore++;score++;showScore();SND.giggle();say(['Mmm, mis gibi kokuyor!','Teşekkür ederim!','Ne güzel bir çiçek!'][gScore%3],1800);play('happy',1200).catch(()=>{})}
-function gardenTick(dt){if(!gardenOn)return;camFor();if(!gHeld)return;const h=handPos();gHeld.position.copy(h).add(new V3(.12,.02,.16));gHeld.rotation.set(0,0,gHeld.userData.tilt);
- {const U=gHeld.userData;gHeld.updateMatrixWorld(true);const pt=U.tip?U.tip.getWorldPosition(new V3()):gHeld.position.clone(),pp=U.pot.g.getWorldPosition(new V3()),want=new V3(pp.x-pt.x,0,pp.z-pt.z).clampLength(0,.35);U.corr=U.corr||new V3();U.corr.lerp(want,Math.min(1,dt*6));gHeld.position.add(U.corr);gHeld.updateMatrixWorld(true)}
- if(gPour&&gHeld.userData.tip&&Math.random()<.7){const t=gHeld.userData.tip.getWorldPosition(new V3()),m=new THREE.Mesh(DROPG,DROPM);m.position.copy(t);particle(m,new V3((Math.random()-.5)*.08,-.6,(Math.random()-.5)*.08),.6,-8);if(Math.random()<.05)noise(.15,1800,1400,.05,0,2)}}
+function gardenTick(dt){if(!gardenOn)return;camFor();if(!gHeld)return;const G=gHeld,U=G.userData;
+ U.tc=(U.tc||0)+(U.tilt-(U.tc||0))*Math.min(1,dt*5);const o=gOff(G,U.tc);
+ // the handle sits in the paw; a small nudge keeps the spout over the soil if the arm falls short
+ G.position.copy(handPos(U.sd)).sub(o.h);G.updateMatrixWorld(true);
+ if(U.tc>U.tilt*.6&&U.tilt>0){const t=U.tip.getWorldPosition(new V3()),want=new V3(U.aim.x-t.x,0,U.aim.z-t.z).clampLength(0,.12);U.corr=(U.corr||new V3()).lerp(want,Math.min(1,dt*6))}else if(U.corr)U.corr.multiplyScalar(1-Math.min(1,dt*6));
+ if(U.corr)G.position.add(U.corr);G.updateMatrixWorld(true);
+ if(gPour&&Math.random()<.75){const t=U.tip.getWorldPosition(new V3()),m=new THREE.Mesh(DROPG,DROPM);m.position.copy(t);particle(m,new V3((Math.random()-.5)*.05,-.5,(Math.random()-.5)*.05),.6,-8);if(Math.random()<.05)noise(.15,1800,1400,.05,0,2)}}
 function gardenMove(e){gPtr.x=e.clientX;gPtr.y=e.clientY}
 function gardenUp(){gPtr.down=false}
 async function gardenGame(){if(busy||playing)return;if(sleeping)await wake();tray(false);closet(false);playing=true;gardenOn=true;busy=true;await go('garden');busy=false;camFor();score=0;showScore();$('score').style.display='flex';gardenP.classList.add('open');
@@ -1347,7 +1359,7 @@ applyPose=function(T,dt){if(!B3.ready)return _apply(T,dt);
   ik(tg.clone(),w);if(anim.name==='bite'){const bw=Math.sin(Math.min(1,p/.9)*Math.PI*6)*.05+.14;addRot('Neck',bw*w,0,0);B3.root.updateMatrixWorld(true)}}
  if(anim&&anim.name==='wash'){const p=Math.min(1,(now()-anim.t0)/anim.dur),w=sstep(0,.12,p)*(1-sstep(.88,1,p)),tt=now()/130;
   const mt=bear.matrixWorld;for(const[sd,sx,ph]of[['Right',-1,0],['Left',1,Math.PI]]){const tg=new V3(sx*.12+Math.cos(tt+ph)*.07,1.05+Math.sin(tt+ph)*.06,.55).applyMatrix4(mt);ik(tg,w,sd)}B3.root.updateMatrixWorld(true)}
- if(anim&&anim.name==='pour'){const p=Math.min(1,(now()-anim.t0)/anim.dur),w=sstep(0,.15,p)*(1-sstep(.9,1,p));ik(new V3(-.16,1.0,.55).applyMatrix4(bear.matrixWorld),w,'Right');B3.root.updateMatrixWorld(true)}
+ if(anim&&anim.name==='pour'){const p=Math.min(1,(now()-anim.t0)/anim.dur),w=sstep(0,.15,p)*(1-sstep(.9,1,p));ik(B3.pourT?B3.pourT.clone():new V3(-.16,1.0,.55).applyMatrix4(bear.matrixWorld),w,B3.pourT?B3.pourSd:'Right');B3.root.updateMatrixWorld(true)}
  if(B3.rubPt){const q=B3.root.getWorldQuaternion(new THREE.Quaternion()),lat=new V3(1,0,0).applyQuaternion(q);ik(B3.rubPt.clone().addScaledVector(lat,-.1),1,'Right');ik(B3.rubPt.clone().addScaledVector(lat,.1),1,'Left');B3.root.updateMatrixWorld(true)}
  {const want=washing&&spot==='sink'&&(tapOn||handSoap>0||drying)?1:0;B3.washW=(B3.washW||0)+(want-(B3.washW||0))*Math.min(1,dt*4);
   if(B3.washW>.01){const tt=now()/(drying?90:120),rub=(handFoams.length||drying)?1:.3,q=B3.root.getWorldQuaternion(new THREE.Quaternion()),lat=new V3(1,0,0).applyQuaternion(q),fw=new V3(0,0,1).applyQuaternion(q);const base=(B3.washBase||new V3(2.06,1.28,-2.86)).clone();if(drying){base.set(2.3,1.5,-2.62)}{const ln=(B3.washLean!=null?B3.washLean:.36)*B3.washW;addRot('Spine',ln*.5,0,0);addRot('Spine1',ln*.5,0,0)}B3.root.updateMatrixWorld(true);for(const[sd,sx,ph]of[['Right',-1,0],['Left',1,Math.PI]]){const tg=base.clone().addScaledVector(lat,sx*.07+Math.cos(tt+ph)*.045*rub).add(new V3(0,Math.sin(tt+ph)*.035*rub,0));ik(tg,B3.washW,sd)}B3.root.updateMatrixWorld(true);if(towelHeld&&B3.towel){const hm=B3.bones.RightHand.getWorldPosition(new V3()).add(B3.bones.LeftHand.getWorldPosition(new V3())).multiplyScalar(.5);const tc=cam.position.clone().sub(hm).setY(0).normalize();B3.towel.position.copy(hm).addScaledVector(tc,.24).add(new V3(0,Math.sin(now()/120)*.03,0));B3.towel.lookAt(cam.position.x,hm.y+.3,cam.position.z);B3.towel.rotateZ(Math.cos(now()/110)*.25)}}}
