@@ -1032,12 +1032,12 @@ async function gardenAct(p,tool){const s=p.st;
  if(tool==='seed'&&s.s){say(s.g>=1?'Çiçek açtı! Sepetle topla!':'Burada tohum var, sula!',1600);return}
  if(tool==='water'){if(!s.s){say('Önce tohum ek!',1500);return}if(s.g>=1){say('Çiçek açtı! Sepetle topla!',1600);return}}
  gBusy=true;try{
-  // pots on the right are watered from their left with the left paw, the others from their right with the right paw
-  const pp=p.g.position,dir=pp.x>.1?1:-1,sd=dir>0?'Left':'Right',TILT=tool==='seed'?2.0:.75;
+  // stands behind the pot and pours with the right paw from the inside: the spout points across the belly
+  const pp=p.g.position,dir=1,sd='Right',TILT=tool==='seed'?2.0:.75;
   gHeld=gProp(tool);gHeld.visible=false;const G=gHeld,U=G.userData;U.dir=dir;U.sd=sd;U.pot=p;
   const aim=new V3(pp.x,tool==='seed'?.72:.78,pp.z-.02);const o=gOff(G,TILT),hand=aim.clone().sub(o.t.clone().sub(o.h));
   hand.sub(new V3(U.dir*.05,-.05,.02));U.aim=aim;U.handT=hand;U.tilt=0;
-  await gWalk(hand.x-dir*.5,.22);if(!gardenOn)return;
+  await gWalk(hand.x+.3,.08);if(!gardenOn)return;
   G.visible=true;SND.pop();B3.pourT=hand;B3.pourSd=sd;
   if(tool==='seed'){const r=play('pour',1900);await wait(550);U.tilt=TILT;await wait(250);
    for(let i=0;i<12;i++){const m=new THREE.Mesh(DROPG,M('#8a5a2b'));m.scale.setScalar(.8);m.position.copy(U.tip.getWorldPosition(new V3()));particle(m,new V3((Math.random()-.5)*.06,-.4,(Math.random()-.5)*.06),.7,-6);await wait(40)}
