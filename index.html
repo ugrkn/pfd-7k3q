@@ -1416,7 +1416,7 @@ const CUT={ // hem: lowest y of the top, sleeve: length along the arm, waist/leg
  dress:{hem:.55,sleeve:.2},pajama:{hem:.17,sleeve:.5},overalls:{hem:.17,sleeve:.25},robe:{hem:.55,sleeve:.46,off:.07}};
 const GL_LIB=`
 float sdStar(vec2 p,float r){float a=atan(p.x,p.y),s=6.28318/5.;a=mod(a+s*.5,s)-s*.5;p=length(p)*vec2(cos(a),abs(sin(a)));vec2 k=vec2(cos(.62832),sin(.62832));vec2 q=r*.46*k-vec2(r,0.);vec2 w=p-vec2(r,0.);float t=clamp(dot(w,q)/dot(q,q),0.,1.);float d=length(w-q*t);return d*sign(w.x*q.y-w.y*q.x);}
-float sdHeart(vec2 p,float r){p/=r;p.y+=.1;float a=p.x*p.x+p.y*p.y-1.;return a*a*a-p.x*p.x*p.y*p.y*p.y;}
+float sdHeart(vec2 p,float r){p=p/(2.*r)+vec2(0.,.55);p.x=abs(p.x);if(p.y+p.x>1.)return (length(p-vec2(.25,.75))-.35355)*2.*r;vec2 a=p-vec2(0.,1.),b=p-.5*max(p.x+p.y,0.);return sqrt(min(dot(a,a),dot(b,b)))*sign(p.x-p.y)*2.*r;}
 float ink(float d){float w=fwidth(d)+.0015;return 1.-smoothstep(-w,w,d);}
 vec2 flatUv(vec3 p,vec3 n){vec3 a=abs(n);return a.z>=a.x*.9?p.xy:vec2(p.z+.3,p.y);}
 vec2 cell(vec2 u,float s,out vec2 id){u/=s;id=vec2(0.,floor(u.y));u.x+=mod(id.y,2.)*.5;id.x=floor(u.x);return (fract(u)-.5)*s;}
@@ -1439,7 +1439,7 @@ const PRINT={
  pajama:`c=vec3(.52,.76,.97);tr=vec3(1.,.97,.9);vec2 q=cell(arm>.5?vec2(p.z+.1,t):u,.2,id);float od=mod(id.x+id.y,2.);float moon=max(length(q)-.05,-(length(q-vec2(.026,.014))-.043));c=mix(c,vec3(1.,.88,.42),ink(mix(sdStar(q,.052),moon,od)));
   c=mix(c,vec3(.4,.65,.9),fr*step(.62,p.y)*ink(abs(p.x-.02)-.007));for(int i=0;i<3;i++)c=mix(c,vec3(1.,.97,.9),fr*btn(p.xy-vec2(.02,.8+float(i)*.23),.032));`,
  overalls:`vec3 den=vec3(.24,.43,.72),yl=vec3(1.,.8,.24);float bib=box2(p.xy-vec2(.02,1.0),vec2(.25,.27),.05),st=min(abs(p.x-.24),abs(p.x+.2))-.045;float d=(1.-arm)*max(step(p.y,.93),max(step(.12,n.z)*ink(bib),step(1.2,p.y)*ink(st)));
-  c=mix(mix(yl,vec3(1.,.93,.65),ink(abs(mod(t,.12)-.06)-.02)),den*(1.+.05*sin((p.x+p.y)*170.)),d);tr=arm>.5||p.y>1.?vec3(1.,.93,.65):vec3(.5,.67,.9);float pk=box2(p.xy-vec2(.02,1.04),vec2(.12,.1),.03);c=mix(c,vec3(.95,.75,.35),fr*ink(abs(pk)-.005));c=mix(c,vec3(1.,.45,.45),fr*ink(sdHeart(p.xy-vec2(.02,1.04),.045)));c=mix(c,vec3(1.,.82,.3),fr*(btn(p.xy-vec2(.24,1.23),.034)+btn(p.xy-vec2(-.2,1.23),.034)));`,
+  c=mix(mix(yl,vec3(1.,.93,.65),ink(abs(mod(t,.12)-.06)-.02)),den*(1.+.05*sin((p.x+p.y)*170.)),d);tr=arm>.5||p.y>1.?vec3(1.,.93,.65):vec3(.5,.67,.9);float pk=box2(p.xy-vec2(.02,1.04),vec2(.12,.1),.03);c=mix(c,vec3(.95,.75,.35),fr*ink(abs(pk)-.005));c=mix(c,vec3(1.,.45,.45),fr*ink(sdHeart(p.xy-vec2(.02,1.04),.055)));c=mix(c,vec3(1.,.82,.3),fr*(btn(p.xy-vec2(.24,1.23),.034)+btn(p.xy-vec2(-.2,1.23),.034)));`,
  robe:`c=vec3(1.,.68,.8);tr=vec3(1.,.96,.97);c*=.97+.06*sin(p.x*75.)*sin(p.y*75.)*sin(p.z*75.);float v=abs(p.x-.02)-(p.y-.98)*.5;c=mix(c,vec3(1.,.96,.97),fr*step(.98,p.y)*ink(abs(v)-.04));c=mix(c,vec3(1.,.52,.7),(1.-arm)*ink(abs(p.y-.95)-.045));c=mix(c,vec3(1.,.42,.62),fr*ink(min(length(p.xy-vec2(.02,.95))-.05,min(box2(p.xy-vec2(-.04,.82),vec2(.02,.1),.01),box2(p.xy-vec2(.08,.8),vec2(.02,.11),.01)))));`};
 function clothMat(id,skinned,o={}){const m=new THREE.MeshStandardMaterial(Object.assign({roughness:id==='rain'?.38:.9,skinning:skinned,side:THREE.DoubleSide},o));
  m.onBeforeCompile=sh=>{
