@@ -1236,7 +1236,7 @@ var loadN=0,loadAll=99;
 
 /* ================= voice repeat ================= */
 // press the button: the bear listens for VOICE_MS (a second press ends it early), then says it all back once
-const VOICE_MS=15000;
+const VOICE_MS=15000,QUIET_MS=3000,NOBODY_MS=6000;// longest turn, silence that ends it, and how long to wait for the first word
 let voice='idle',voiceTok=0,voiceT0=0,mic=null,talkStop=null,dict=null,ttsCap=null,talkLevel=0;
 const canMic=!!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia)&&!(document.featurePolicy&&!document.featurePolicy.allowsFeature('microphone'));
 if(window.claude&&window.claude.use){window.claude.use('dictation').then(d=>{dict=d}).catch(()=>{});window.claude.use('tts').then(t=>{ttsCap=t}).catch(()=>{})}
@@ -1260,20 +1260,22 @@ function petVoice(x,sr){
  for(let i=0;i<nf;i++){let s=0;for(let j=i*F0;j<i*F0+F0;j++)s+=x[j]*x[j];e[i]=Math.sqrt(s/F0)}
  const so=Array.from(e).sort((a,b)=>a-b),floor=so[Math.floor(nf*.1)]||0,top=so[Math.floor(nf*.98)]||0,th=Math.max(.0012,top*.06,Math.min(floor*2.2,top*.3));
  const on=new Uint8Array(nf);let hits=0;
- for(let i=0;i<nf;i++)if(e[i]>th&&((e[i-1]||0)>th||(e[i+1]||0)>th)){hits++;for(let k=Math.max(0,i-14);k<=Math.min(nf-1,i+18);k++)on[k]=1}
+ // a stretch of sound counts only if it gets near the speaker's own loudness: television, other people and the street stay out
+ for(let i=0;i<nf;i++){if(e[i]<=th)continue;let j=i,m=0,c=0,q=0;for(;j<nf&&q<6;j++){if(e[j]>th){q=0;c++;m=Math.max(m,e[j])}else q++}
+  if(c>=3&&m>top*.26){hits+=c;for(let k=Math.max(0,i-5);k<=Math.min(nf-1,j-q+8);k++)on[k]=1}i=j}
  if(hits<8||top<floor*2)return null;
  // steady background noise: learn it from the quietest moments, turn it down gently
  {const N=512,B=N/2+1,ns=new Float64Array(B),q=so[Math.floor(nf*.08)];let c=0;spectral(x,N,(re,im,t)=>{const k=Math.floor(t/F0);if(!(e[k]<=q)||e[k]===0)return false;c++;for(let i=0;i<B;i++)ns[i]+=Math.hypot(re[i],im[i]);return false});
-  if(c>3){for(let i=0;i<B;i++)ns[i]/=c;const g=new Float64Array(B);
-   x=spectral(x,N,(re,im)=>{for(let i=0;i<B;i++){const a=Math.max(0,i-1),b=Math.min(B-1,i+1),m=(Math.hypot(re[a],im[a])+Math.hypot(re[i],im[i])+Math.hypot(re[b],im[b]))/3;g[i]=Math.max(.3,1-1.4*ns[i]/(m+1e-9))}
+  if(c>3){for(let i=0;i<B;i++)ns[i]/=c;const g=new Float64Array(B).fill(1);
+   x=spectral(x,N,(re,im)=>{for(let i=0;i<B;i++){const a=Math.max(0,i-1),b=Math.min(B-1,i+1),m=(Math.hypot(re[a],im[a])+Math.hypot(re[i],im[i])+Math.hypot(re[b],im[b]))/3;const v=Math.max(.1,1-1.7*ns[i]/(m+1e-9));g[i]=v>g[i]?v:g[i]*.55+v*.45}
     for(let i=0;i<B;i++){re[i]*=g[i];im[i]*=g[i];if(i&&i<N/2){re[N-i]*=g[i];im[N-i]*=g[i]}}})}}
  // keep every word whole; only long pauses are shortened, and silence at both ends goes
  let first=on.indexOf(1),last=on.lastIndexOf(1);const keep=[];let gap=0;
- for(let i=first;i<=last;i++){if(on[i]){gap=0;keep.push(i)}else if(++gap<=8)keep.push(i)}
+ for(let i=first;i<=last;i++){if(on[i]){gap=0;keep.push(i)}else if(++gap<=22)keep.push(i)}
  const s=new Float32Array(keep.length*F0),lv=keep.map(i=>e[i]);let g=0;
  // quiet words are lifted towards the loud ones
  for(let q=0;q<keep.length;q++){const i=keep[q];let m=0;for(let k=Math.max(0,q-12);k<=Math.min(lv.length-1,q+12);k++)m=Math.max(m,lv[k]);
-  const t=(on[i]?1:.5)*Math.min(3,Math.pow(top/Math.max(m,th),.65));if(!q)g=t;for(let j=0;j<F0;j++){g+=(t-g)*.0015;s[q*F0+j]=x[i*F0+j]*g}
+  const t=(on[i]?Math.min(1.8,Math.pow(top/Math.max(m,th),.5)):0);if(!q)g=t;for(let j=0;j<F0;j++){g+=(t-g)*(t?.006:.0015);s[q*F0+j]=x[i*F0+j]*g}
   if(q&&keep[q-1]!==i-1)for(let j=0;j<120;j++)s[q*F0+j]*=j/120}
  // how high does this person speak, and which moments are voiced?
  const D=4,sd=sr/D,dn=Math.floor(s.length/D),d=new Float32Array(dn+400);for(let i=0;i<dn;i++)d[i]=(s[i*D]+s[i*D+1]+s[i*D+2]+s[i*D+3])/D;
@@ -1282,7 +1284,7 @@ function petVoice(x,sr){
   const r=new Float32Array(hi+2);let mx=0;for(let L=lo;L<=hi;L++){let c=0,e1=1e-9;for(let i=0;i<W;i++){const b=d[p+i+L];c+=d[p+i]*b;e1+=b*b}r[L]=c/Math.sqrt(e0*e1);if(r[L]>mx)mx=r[L]}
   if(mx>.55)vo[q]=1;if(mx>.75)for(let L=lo+1;L<hi;L++)if(r[L]>mx*.9&&r[L]>=r[L-1]&&r[L]>=r[L+1]){f0s.push(sd/L);break}}
  for(let q=1;q<nv;q++)if(!vo[q]&&vo[q-1])for(let k=2;k>0;k--)if(vo[q+k]){for(let j=0;j<k;j++)vo[q+j]=1;break}
- f0s.sort((a,b)=>a-b);const f0=f0s.length>5?f0s[f0s.length>>1]:200,P=Math.max(1.7,Math.min(2.5,450/f0)),F=1+(P-1)*.75,TEMPO=.88,OUT=sr*2;
+ f0s.sort((a,b)=>a-b);const f0=f0s.length>5?f0s[f0s.length>>1]:200,P=Math.max(1.4,Math.min(3.1,430/f0)),F=Math.max(1.3,Math.min(1.75,1.95-f0*.002)),TEMPO=.74,OUT=sr*2;
  // raise pitch and vowel shape together by R at the wanted pace: lengthen at the best matching spots, then play faster (output at twice the rate)
  function raise(R){const st=R/TEMPO,H=Math.round(sr*.0125),N=H*2,S=Math.round(sr*.009),win=new Float32Array(N);for(let i=0;i<N;i++)win[i]=.5-.5*Math.cos(2*Math.PI*i/N);
   const n=Math.floor(s.length*st),o=new Float32Array(n+N+4),src=new Float32Array(s.length+N*4+S*4);src.set(s,S);
@@ -1318,7 +1320,7 @@ computePose=function(t,n){const T=_cp(t,n);if(now()<(B3.laughUntil||0))T.mouth=.
 function micLook(){const m=$('mic');m.classList.toggle('on',voice==='rec');m.classList.toggle('talk',voice==='play');m.style.setProperty('--p',0)}
 function voiceSet(v){voice=v;listening=v==='rec';hush=v==='rec'||v==='wait';speaking=v==='play';talkLevel=0;lastTouch=now();if(v==='idle')nextIdle=now()+3000;micLook();render()}
 // 15 s ring around the button
-setInterval(()=>{if(voice==='idle')return;lastTouch=now();if(voice!=='rec')return;const p=(now()-voiceT0)/VOICE_MS;$('mic').style.setProperty('--p',Math.min(1,p));if(p>=1)voiceEnd()},100);
+setInterval(()=>{if(voice==='idle')return;lastTouch=now();if(voice!=='rec')return;const p=(now()-voiceT0)/VOICE_MS;$('mic').style.setProperty('--p',Math.min(1,p));const n=now();if(!dict&&mic&&heardAt&&n-heardAt>1100&&(!early||early.at!==heardAt))early={at:heardAt,job:voiceJob(joined(mic.chunks),AC.sampleRate)};if(p>=1||(!dict&&(heardAt?n-heardAt>QUIET_MS:n-voiceT0>NOBODY_MS)))voiceEnd()},100);
 function speakAnim(getLevel){voiceSet('play');anim={name:'talk',t0:now(),dur:1e9};let run=true;
  (function f(){if(!run)return;talkLevel+=(getLevel()-talkLevel)*.55;requestAnimationFrame(f)})();
  return ok=>{if(!run)return;run=false;if(anim&&anim.name==='talk')anim=null;voiceSet('idle');if(ok)play('happy',900).catch(()=>{})}}
@@ -1329,27 +1331,34 @@ function playVoice(v){const a=ac(),buf=a.createBuffer(1,v.y.length,v.sr);buf.get
 // samples are collected on the audio thread, so a busy picture cannot tear holes in the recording
 const RECORDER="registerProcessor('rec',class extends AudioWorkletProcessor{constructor(){super();this.b=new Float32Array(4096);this.n=0;this.port.onmessage=()=>{this.port.postMessage(this.b.slice(0,this.n));this.port.postMessage(0);this.end=1}}process(i){const c=i[0][0];if(c&&!this.end){if(this.n+c.length>4096){this.port.postMessage(this.b.slice(0,this.n));this.n=0}this.b.set(c,this.n);this.n+=c.length}return !this.end}})";
 let recReady=null;
+// follows the loudness while listening: heardAt = last moment somebody spoke close to the microphone
+let heardAt=0,spoke=0,vFloor=1,vPeak=0,vLp=0;
+function hear(c,start){if(start){heardAt=0;spoke=0;vPeak=0}let s=0;const a=Math.min(1,2*Math.PI*150/AC.sampleRate);for(let i=0;i<c.length;i+=1){vLp+=(c[i]-vLp)*a;const v=c[i]-vLp;s+=v*v}
+ const r=Math.sqrt(s/Math.max(1,c.length));if(r>1e-5)vFloor=Math.min(vFloor*1.004,r);vPeak=Math.max(vPeak*.997,r);
+ if(r>Math.max(.004,vFloor*3,vPeak*.26)){if(++spoke>=2)heardAt=now()}else if(!heardAt)spoke=0}
 async function openMic(tok){const a=ac(),chunks=[],m={chunks,stream:null};
- // the phone's own noise filter eats soft syllables, petVoice cleans gently instead. No echo cancelling: it switches phones to "call" sound, thin and quiet. The microphone is closed before the bear speaks, so there is no echo
- m.stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:true,channelCount:1}});
+ // no automatic gain: it turns the room up whenever the speaker pauses. No echo cancelling: it switches phones to "call" sound, thin and quiet. The microphone is closed before the bear speaks, so there is no echo
+ m.stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:true,autoGainControl:false,channelCount:1}});
  m.close=()=>{m.stream.getTracks().forEach(t=>t.stop());try{m.src.disconnect();m.node.disconnect()}catch(e){}};
  if(tok!==voiceTok){m.close();return null}
  m.src=a.createMediaStreamSource(m.stream);
  let live;const first=new Promise(r=>live=r);
  try{if(!a.audioWorklet)throw 0;recReady=recReady||a.audioWorklet.addModule(URL.createObjectURL(new Blob([RECORDER],{type:'text/javascript'})));await recReady;
-  const w=m.node=new AudioWorkletNode(a,'rec',{numberOfInputs:1,numberOfOutputs:1});w.port.onmessage=e=>{if(e.data===0){m.flushed&&m.flushed();return}chunks.push(e.data);live()};
+  const w=m.node=new AudioWorkletNode(a,'rec',{numberOfInputs:1,numberOfOutputs:1});w.port.onmessage=e=>{if(e.data===0){m.flushed&&m.flushed();return}chunks.push(e.data);hear(e.data);live()};
   m.finish=()=>new Promise(r=>{m.flushed=r;setTimeout(r,250);w.port.postMessage(1)})}
- catch(e){recReady=null;const p=m.node=a.createScriptProcessor(4096,1,1);p.onaudioprocess=e=>{chunks.push(new Float32Array(e.inputBuffer.getChannelData(0)));live()};m.finish=async()=>{p.onaudioprocess=null}}
+ catch(e){recReady=null;const p=m.node=a.createScriptProcessor(4096,1,1);p.onaudioprocess=e=>{const c=new Float32Array(e.inputBuffer.getChannelData(0));chunks.push(c);hear(c);live()};m.finish=async()=>{p.onaudioprocess=null}}
  const mute=a.createGain();mute.gain.value=0;m.src.connect(m.node);m.node.connect(mute).connect(a.destination);
- await Promise.race([first,new Promise(r=>setTimeout(r,2500))]);hush=false;tone(660,990,.13,'sine',.2);hush=true;await nap(450);chunks.length=0;// "bip" = speak now; microphones also pop when they open
+ await Promise.race([first,new Promise(r=>setTimeout(r,2500))]);vFloor=1;await nap(120);chunks.length=0;hear([],true);// no start beep: the microphone picks it up from the speaker
  if(tok!==voiceTok){m.close();return null}
  return m}
 function noVoice(){voiceSet('idle');B3.headShakeT=now();say('Seni duyamadım, bir daha söyle!',3000)}
+const joined=a=>{const x=new Float32Array(a.reduce((s,c)=>s+c.length,0));let o=0;for(const c of a){x.set(c,o);o+=c.length}return x};
+// the answer is prepared during the closing silence, so the bear starts talking without a wait
+let early=null;
 async function voiceEnd(){if(voice!=='rec')return;const tok=voiceTok;voiceSet('wait');$('hint').style.display='none';
  if(dict){dict.stop().catch(()=>{});await nap(600);if(tok!==voiceTok)return;const t=dictText.trim();t?speakText(t):noVoice();return}
  const m=mic;mic=null;await m.finish();m.close();if(tok!==voiceTok)return;
- const x=new Float32Array(m.chunks.reduce((s,c)=>s+c.length,0));let o=0;for(const c of m.chunks){x.set(c,o);o+=c.length}
- const v=await voiceJob(x,AC.sampleRate);if(tok!==voiceTok)return;v?playVoice(v):noVoice()}
+ const v=await(early&&early.at===heardAt?early.job:voiceJob(joined(m.chunks),AC.sampleRate));early=null;if(tok!==voiceTok)return;v?playVoice(v):noVoice()}
 // anything else the child starts ends the listening or talking at once
 function voiceCancel(){if(voice==='idle')return;voiceTok++;if(mic){mic.close();mic=null}if(dict)dict.stop().catch(()=>{});if(window.speechSynthesis)speechSynthesis.cancel();if(talkStop)talkStop(false);if(voice!=='idle')voiceSet('idle')}
 let dictText='';
@@ -1357,7 +1366,7 @@ function speakText(t){const trV=window.speechSynthesis&&speechSynthesis.getVoice
  if(!trV&&!ttsCap&&!window.speechSynthesis){voiceSet('idle');return}
  const stop=speakAnim(flap);talkStop=ok=>{talkStop=null;stop(ok)};const end=()=>talkStop&&talkStop(true);
  if(!trV&&ttsCap){ttsCap.speak(t,{voice:'airy',rate:.95,language:'tr'}).catch(()=>{}).finally(end);return}
- const u=new SpeechSynthesisUtterance(t);u.lang='tr-TR';u.pitch=1.8;u.rate=.9;if(trV)u.voice=trV;u.onend=u.onerror=end;speechSynthesis.cancel();speechSynthesis.speak(u)}
+ const u=new SpeechSynthesisUtterance(t);u.lang='tr-TR';u.pitch=1.8;u.rate=.8;if(trV)u.voice=trV;u.onend=u.onerror=end;speechSynthesis.cancel();speechSynthesis.speak(u)}
 $('mic').onclick=async()=>{ac();
  if(voice==='wait')return;if(voice==='rec'){if(now()-voiceT0>700)voiceEnd();return}
  if(sleeping||bedReady){say('Şşş, uyku zamanı! Uyanınca konuşalım.',2500);return}
@@ -1369,7 +1378,7 @@ $('mic').onclick=async()=>{ac();
   if(dict){dictText='';try{dict.onFinal(({text})=>{dictText+=' '+text})}catch(e){}await dict.start();if(tok!==voiceTok){dict.stop().catch(()=>{});return}}
   else{const m=await openMic(tok);if(!m)return;mic=m}
   if(document.hidden){voiceCancel();return}
-  voiceT0=now();voiceSet('rec');say('Dinliyorum, konuş!',4000)}
+  voiceT0=now();early=null;voiceSet('rec');say('Dinliyorum, konuş!',4000)}
  catch(e){if(tok!==voiceTok)return;voiceSet('idle');const d=e&&(e.name==='NotAllowedError'||e.name==='SecurityError'||e.code==='not_granted');
   if(d&&!dict&&document.featurePolicy===undefined&&window.top!==window)say('Bu uygulamada mikrofon kapalı. Oyunu telefonun tarayıcısında açınca çalışır.',5000);else micDenied(d?'Mikrofona izin verilmedi':'Mikrofon açılamadı, tekrar dene')}};
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('button,#bubble,#gun');if(b&&b.id!=='mic')voiceCancel()},true);
