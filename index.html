@@ -518,7 +518,7 @@ const zMat=(()=>{const c=document.createElement('canvas');c.width=c.height=128;c
 
 /* ================= sounds ================= */
 let AC,hush=false;// hush: the microphone is open, so the game stays silent
-function ac(){if(!AC){const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;AC=new C()}if(AC.state==='suspended'&&!document.hidden)AC.resume();return AC}
+function ac(){if(!AC){const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;AC=new C()}if(AC.state!=='running'&&!document.hidden){const p=AC.resume();p&&p.catch&&p.catch(()=>{})}return AC}// iPhones also have the state 'interrupted'
 function tone(f1,f2,dur,type='sine',vol=.18,delay=0){const a=ac();if(!a||hush)return;const t=a.currentTime+delay,o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.setValueAtTime(f1,t);o.frequency.exponentialRampToValueAtTime(f2,t+dur);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.02);g.gain.exponentialRampToValueAtTime(.001,t+dur);o.connect(g).connect(a.destination);o.start(t);o.stop(t+dur+.05)}
 function noise(dur,f1,f2,vol=.2,delay=0,q=1){const a=ac();if(!a||hush)return;const t=a.currentTime+delay,n=a.sampleRate*dur,b=a.createBuffer(1,n,a.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=Math.random()*2-1;const s=a.createBufferSource(),f=a.createBiquadFilter(),g=a.createGain();s.buffer=b;f.type='bandpass';f.Q.value=q;f.frequency.setValueAtTime(f1,t);f.frequency.exponentialRampToValueAtTime(f2,t+dur);g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);s.connect(f).connect(g).connect(a.destination);s.start(t)}
 const SND={
@@ -1311,7 +1311,7 @@ computePose=function(t,n){const T=_cp(t,n);if(now()<(B3.laughUntil||0))T.mouth=.
 function micLook(){const m=$('mic');m.classList.toggle('on',voice==='rec');m.classList.toggle('talk',voice==='play');m.style.setProperty('--p',0)}
 function voiceSet(v){voice=v;listening=v==='rec';hush=v==='rec'||v==='wait';speaking=v==='play';talkLevel=0;lastTouch=now();if(v==='idle')nextIdle=now()+3000;micLook();render()}
 // 15 s ring around the button
-setInterval(()=>{if(voice==='idle')return;lastTouch=now();if(voice!=='rec')return;const p=(now()-voiceT0)/VOICE_MS;$('mic').style.setProperty('--p',Math.min(1,p));const n=now();if(!dict&&mic&&heardAt&&n-heardAt>600&&(!early||early.at!==heardAt))prepare(mic);if(p>=1||(!dict&&(heardAt?n-heardAt>QUIET_MS:n-voiceT0>NOBODY_MS)))voiceEnd()},100);
+setInterval(()=>{if(voice==='idle')return;lastTouch=now();if(voice!=='rec')return;const p=(now()-voiceT0)/VOICE_MS;$('mic').style.setProperty('--p',Math.min(1,p));const n=now();if(!dict&&mic&&heardAt&&n-heardAt>600&&(!early||early.at!==heardAt))prepare(mic);if(p>=1||(!dict&&(heardAt?n-heardAt>QUIET_MS:vFloor<1&&n-voiceT0>NOBODY_MS)))voiceEnd()},100);
 function speakAnim(getLevel){voiceSet('play');anim={name:'talk',t0:now(),dur:1e9};let run=true;
  (function f(){if(!run)return;talkLevel+=(getLevel()-talkLevel)*.55;requestAnimationFrame(f)})();
  return ok=>{if(!run)return;run=false;if(anim&&anim.name==='talk')anim=null;voiceSet('idle');if(ok)play('happy',900).catch(()=>{})}}
@@ -1335,7 +1335,8 @@ async function openMic(tok){const a=ac(),m={parts:[]};session('play-and-record')
  if(tok!==voiceTok){m.close();return null}
  try{await nap(300);// the tap on the button and the opening click stay out
   if(tok!==voiceTok){m.close();return null}
-  const type=['audio/webm;codecs=opus','audio/mp4'].find(t=>MediaRecorder.isTypeSupported(t));m.rec=new MediaRecorder(m.stream,Object.assign({audioBitsPerSecond:128000},type?{mimeType:type}:{}));
+  const types=['audio/webm;codecs=opus','audio/mp4'];if(/Apple/.test(navigator.vendor))types.reverse();// iPhones read back their own format most safely
+  const type=types.find(t=>MediaRecorder.isTypeSupported(t));m.rec=new MediaRecorder(m.stream,Object.assign({audioBitsPerSecond:128000},type?{mimeType:type}:{}));
   m.rec.ondataavailable=e=>{if(e.data&&e.data.size)m.parts.push(e.data)};
   m.finish=()=>new Promise(r=>{m.rec.onstop=r;setTimeout(r,1500);m.rec.stop()});
   m.src=a.createMediaStreamSource(m.stream);const an=a.createAnalyser(),buf=new Float32Array(2048);an.fftSize=2048;m.src.connect(an);
@@ -1359,7 +1360,7 @@ let tryRec=null;{const box=document.createElement('div');box.id='voiceTry';box.s
 
 async function voiceEnd(){if(voice!=='rec')return;const tok=voiceTok;voiceSet('wait');$('hint').style.display='none';
  if(dict){dict.stop().catch(()=>{});await nap(600);if(tok!==voiceTok)return;const t=dictText.trim();t?speakText(t):noVoice();return}
- const m=mic,said=heardAt;mic=null;await m.finish();m.close();if(tok!==voiceTok)return;if(!said||!m.parts.length){noVoice();return}
+ const m=mic,said=heardAt;mic=null;await m.finish();m.close();if(tok!==voiceTok)return;if((!said&&vFloor<1)||!m.parts.length){noVoice();return}// vFloor 1 = the level meter got no signal: let petVoice judge the recording
  let v=early&&early.at===said?await early.job:null;early=null;if(tok!==voiceTok)return;if(!v)try{v=await voiceJob(await samplesOf(m.parts),48000)}catch(e){}if(tok!==voiceTok)return;v?playVoice(v):noVoice()}
 // anything else the child starts ends the listening or talking at once
 function voiceCancel(){if(voice==='idle')return;voiceTok++;if(mic){mic.close();mic=null}if(dict)dict.stop().catch(()=>{});if(window.speechSynthesis)speechSynthesis.cancel();if(talkStop)talkStop(false);if(voice!=='idle')voiceSet('idle')}
